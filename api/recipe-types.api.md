@@ -351,6 +351,26 @@ export type DailyBarChartRecipe = ConfigSlotRecipeRuntimeFn<DailyBarChartSlot, D
 
 export declare const dailyBarChart: DailyBarChartRecipe;
 
+// data-table-toolbar.d.ts
+import type { ConditionalValue } from '../types/system.js';
+import type { ConfigSlotRecipeRuntimeFn, RecipeVariantMap } from '../types/recipe.js';
+
+export type DataTableToolbarVariant = {
+  layout?: "desktop" | "tablet" | "phone"
+}
+
+export type DataTableToolbarVariantProps = {
+  [K in keyof DataTableToolbarVariant]?: ConditionalValue<DataTableToolbarVariant[K]>
+}
+
+export type DataTableToolbarVariantMap = RecipeVariantMap<DataTableToolbarVariant>
+
+export type DataTableToolbarSlot = "root" | "search" | "chips" | "end"
+
+export type DataTableToolbarRecipe = ConfigSlotRecipeRuntimeFn<DataTableToolbarSlot, DataTableToolbarVariantProps, DataTableToolbarVariantMap>
+
+export declare const dataTableToolbar: DataTableToolbarRecipe;
+
 // detail-split.d.ts
 import type { ConditionalValue } from '../types/system.js';
 import type { ConfigSlotRecipeRuntimeFn, RecipeVariantMap } from '../types/recipe.js';
@@ -793,6 +813,7 @@ export * from './code-lines.js';
 export * from './composer.js';
 export * from './context-meter.js';
 export * from './daily-bar-chart.js';
+export * from './data-table-toolbar.js';
 export * from './detail-split.js';
 export * from './diagram-frame.js';
 export * from './dialog.js';

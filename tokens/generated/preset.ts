@@ -220,6 +220,10 @@ export default definePreset({
               "value": "34px",
               "description": "Bottom padding for the phone home indicator."
             },
+            "searchField": {
+              "value": "320px",
+              "description": "Width of the search field in a desktop DataTableToolbar, beside its filter chips (Projects Ideas D08 262:143, QA D06). Not for a search that takes the row's free width, such as the Inbox list tools or a tablet or phone toolbar."
+            },
             "sidebar": {
               "value": "328px",
               "description": "Width of the Workbench sidebar and the file tree."

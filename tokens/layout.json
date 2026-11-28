@@ -268,6 +268,11 @@
         "$value": { "value": 320, "unit": "px" },
         "$description": "Width of a filter or snooze popover."
       },
+      "searchField": {
+        "$type": "dimension",
+        "$value": { "value": 320, "unit": "px" },
+        "$description": "Width of the search field in a desktop DataTableToolbar, beside its filter chips (Projects Ideas D08 262:143, QA D06). Not for a search that takes the row's free width, such as the Inbox list tools or a tablet or phone toolbar."
+      },
       "popoverLg": {
         "$type": "dimension",
         "$value": { "value": 360, "unit": "px" },

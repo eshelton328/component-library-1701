@@ -13,15 +13,31 @@ const frames = {
   phone: css({ bg: 'bg.canvas', p: '16', w: 'shell.dialogWide' }),
 }
 
+// A link in the first cell, as a QA row's PR (D06): it must not be inside the row's link or button.
+const openPr = fn()
+function PrLink({ pr }: { pr: string }) {
+  return (
+    <a
+      href={`#pr-${pr.slice(1)}`}
+      onClick={(e) => {
+        e.preventDefault()
+        openPr(pr)
+      }}
+    >
+      {pr}
+    </a>
+  )
+}
+
 // Design data of the Ideas frames (D08 262:206 and on).
-type Idea = { id: string; title: string; purpose: string; tags: string; kind: string; state: 'open' | 'needsYou'; updated: string }
+type Idea = { id: string; title: string; purpose: string; pr?: string; tags: string; kind: string; state: 'open' | 'needsYou'; updated: string }
 const ideas: Idea[] = [
   { id: 'projects', title: 'Projects page', purpose: 'The project page in the-bridge.', tags: 'area/the-bridge', kind: 'Idea', state: 'open', updated: 'Today' },
   { id: 'speech', title: 'Speech to text in the-bridge', purpose: 'Live dictation in the composer.', tags: 'area/the-bridge', kind: 'Idea', state: 'open', updated: '23 Nov' },
-  { id: 'factory', title: 'Implementation factory', purpose: 'A workflow from a ready issue to a verified PR.', tags: 'area/toolkit', kind: 'Proposal', state: 'needsYou', updated: '13 Nov' },
+  { id: 'factory', title: 'Implementation factory', purpose: 'A workflow from a ready issue to a verified PR.', pr: '#535', tags: 'area/toolkit', kind: 'Proposal', state: 'needsYou', updated: '13 Nov' },
 ]
 const columns: DataTableColumn<Idea>[] = [
-  { id: 'title', header: 'Idea', width: 'fill', sortable: true, cell: (i) => <DataTableTitle title={i.title} detail={i.purpose} /> },
+  { id: 'title', header: 'Idea', width: 'fill', sortable: true, cell: (i) => <DataTableTitle title={i.title} detail={i.pr === undefined ? i.purpose : <PrLink pr={i.pr} />} /> },
   { id: 'tags', header: 'Tags', tablet: 'hide', cell: (i) => i.tags },
   { id: 'kind', header: 'Kind', sortable: true, tablet: 'hide', cell: (i) => i.kind },
   { id: 'state', header: 'State', sortable: true, cell: (i) => <StatusPill label={i.state === 'open' ? 'Open' : 'Needs you'} tone={i.state === 'open' ? 'idle' : 'needsYou'} dot /> },
@@ -127,6 +143,12 @@ const openPlay: Story['play'] = async ({ canvasElement, args }) => {
   await expect(args.onRowSelect).toHaveBeenCalledTimes(2)
   await real.click(launch)
   await expect(args.onAction).toHaveBeenCalledTimes(2)
+  await expect(args.onRowSelect).toHaveBeenCalledTimes(2)
+  // A link in the first cell is not inside the row's button, and its press opens only the link.
+  await expect(canvasElement.querySelector('tbody :is(a, button) :is(a, button)')).toBeNull()
+  openPr.mockClear()
+  await real.click(canvas.getByRole('link', { name: '#535' }))
+  await expect(openPr).toHaveBeenCalledWith('#535')
   await expect(args.onRowSelect).toHaveBeenCalledTimes(2)
 }
 

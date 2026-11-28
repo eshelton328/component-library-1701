@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import { createSlotRecipeContext } from '../../styled-system/jsx'
 import { dataTable, type DataTableVariantProps } from '../../styled-system/recipes'
 import type { Scalar } from '../controls/scalar'
@@ -14,6 +14,7 @@ const HeadCell = withContext('th', 'headCell')
 const SortButton = withContext('button', 'sort')
 const Row = withContext('tr', 'row')
 const Cell = withContext('td', 'cell')
+const OpenContent = withContext('span', 'content')
 const OpenLink = withContext('a', 'open')
 const OpenButton = withContext('button', 'open')
 const ActionCell = withContext('td', 'action')
@@ -79,17 +80,28 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
 export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChange, rowHref, onRowSelect, rowAction, actionLabel, pager, status = 'ready', statusText, loadingRows = 5, layout = 'desktop' }: DataTableProps<Row>) {
   const shown = layout === 'desktop' ? columns : columns.filter((c) => c.tablet !== 'hide')
   const ready = status === 'ready'
-  const opens = (row: Row, content: ReactNode) => {
-    if (rowHref !== undefined) return <OpenLink href={rowHref(row)}>{content}</OpenLink>
-    if (onRowSelect !== undefined)
-      return (
-        <OpenButton type="button" onClick={() => {
-            onRowSelect(row)
-          }}>
-          {content}
-        </OpenButton>
-      )
-    return content
+  const id = useId()
+  // The opener sits beside the first cell's content, never around it, so a link in that content is never inside
+  // another link or button. The content names it; its cover takes a press anywhere on the row.
+  const opens = (row: Row, index: number, content: ReactNode) => {
+    if (rowHref === undefined && onRowSelect === undefined) return content
+    const name = `${id}-${String(index)}`
+    return (
+      <>
+        <OpenContent id={name}>{content}</OpenContent>
+        {rowHref === undefined ? (
+          <OpenButton
+            type="button"
+            aria-labelledby={name}
+            onClick={() => {
+              onRowSelect?.(row)
+            }}
+          />
+        ) : (
+          <OpenLink href={rowHref(row)} aria-labelledby={name} />
+        )}
+      </>
+    )
   }
   const press = (column: DataTableColumn<Row>) => {
     const dir = sort?.column === column.id ? (sort.dir === 'asc' ? 'desc' : 'asc') : (column.sortFirst ?? 'asc')
@@ -140,11 +152,11 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
                   </Row>
                 ))
               : ready
-                ? rows.map((row) => (
+                ? rows.map((row, r) => (
                     <Row key={rowKey(row)}>
                       {shown.map((c, i) => (
                         <Cell key={c.id} data-align={c.align}>
-                          {i === 0 ? opens(row, c.cell(row)) : c.cell(row)}
+                          {i === 0 ? opens(row, r, c.cell(row)) : c.cell(row)}
                         </Cell>
                       ))}
                       {rowAction === undefined ? null : <ActionCell>{rowAction(row)}</ActionCell>}

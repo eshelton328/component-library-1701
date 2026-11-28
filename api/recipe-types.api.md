@@ -385,7 +385,7 @@ export type DataTableVariantProps = {
 
 export type DataTableVariantMap = RecipeVariantMap<DataTableVariant>
 
-export type DataTableSlot = "root" | "frame" | "table" | "headCell" | "sort" | "row" | "cell" | "open" | "action" | "status" | "title" | "detail" | "hidden"
+export type DataTableSlot = "root" | "frame" | "table" | "headCell" | "sort" | "row" | "cell" | "content" | "open" | "action" | "status" | "title" | "detail" | "hidden"
 
 export type DataTableRecipe = ConfigSlotRecipeRuntimeFn<DataTableSlot, DataTableVariantProps, DataTableVariantMap>
 

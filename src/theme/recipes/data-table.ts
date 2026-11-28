@@ -20,7 +20,7 @@ export const dataTable = defineSlotRecipe({
   className: 'data-table',
   jsx: ['DataTable', 'DataTableTitle'],
   staticCss: ['*'],
-  slots: ['root', 'frame', 'table', 'headCell', 'sort', 'row', 'cell', 'open', 'action', 'status', 'title', 'detail', 'hidden'],
+  slots: ['root', 'frame', 'table', 'headCell', 'sort', 'row', 'cell', 'content', 'open', 'action', 'status', 'title', 'detail', 'hidden'],
   base: {
     root: { display: 'flex', flexDirection: 'column', gap: '12', minW: '0' },
     frame: {
@@ -80,15 +80,18 @@ export const dataTable = defineSlotRecipe({
       verticalAlign: 'middle',
       '&[data-align=end]': { textAlign: 'end' },
     },
+    // The first cell's content: presses go through it to the opener's cover, except on a control in it.
+    content: {
+      display: 'block',
+      pointerEvents: 'none',
+      '& :is(a, button, input, select, textarea, [tabindex])': { pointerEvents: 'auto', position: 'relative', zIndex: '1' },
+    },
+    // The opener: empty, named by the content, with a cover over the row.
     open: {
       display: 'block',
       p: '0',
       bg: 'transparent',
       border: 'none',
-      color: 'inherit',
-      font: 'inherit',
-      textAlign: 'start',
-      textDecoration: 'none',
       cursor: 'pointer',
       outline: 'none',
       WebkitTapHighlightColor: 'transparent',

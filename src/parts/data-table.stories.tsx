@@ -27,16 +27,16 @@ const columns: DataTableColumn<Idea>[] = [
   { id: 'updated', header: 'Updated', align: 'end', sortable: true, sortFirst: 'desc', cell: (i) => i.updated },
 ]
 
-type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'>
+type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'> & { rows?: Idea[] | undefined }
 
-function Table({ layout = 'desktop', ...props }: Args) {
+function Table({ layout = 'desktop', rows = ideas, ...props }: Args) {
   return (
     <div className={frames[layout]}>
       <DataTable
         {...props}
         label="Ideas"
         layout={layout}
-        rows={ideas}
+        rows={rows}
         rowKey={(i) => i.id}
         columns={columns}
       />
@@ -107,6 +107,15 @@ const statusPlay: Story['play'] = async ({ canvasElement }) => {
 /** A search that matches nothing: the heads and one status line, which a screen reader hears; no pager. */
 export const NoMatchDark: Story = { args: { status: 'noMatch', statusText: 'No idea matches the search' }, play: statusPlay, globals: { mode: 'dark' } }
 export const NoMatchLight: Story = { args: { status: 'noMatch', statusText: 'No idea matches the search' }, play: statusPlay, globals: { mode: 'light' } }
+
+const emptyPagePlay: Story['play'] = async ({ canvasElement }) => {
+  // Page 2 shows no rows (its last ones were removed) while page 1 has 10: the pager stays, so the owner can go back.
+  await expect(within(canvasElement).getByRole('button', { name: /previous/i })).toBeEnabled()
+}
+
+/** A page with no rows left while page 1 has some: the pager stays. */
+export const EmptyPageDark: Story = { args: { rows: [], pager: { page: 2, pageSize: 10, total: 12 } }, play: emptyPagePlay, globals: { mode: 'dark' } }
+export const EmptyPageLight: Story = { args: { rows: [], pager: { page: 2, pageSize: 10, total: 12 } }, play: emptyPagePlay, globals: { mode: 'light' } }
 
 const textSizesPlay: Story['play'] = async ({ canvasElement }) => {
   // The heads and cells; the Pager has its own TextSizes stories.

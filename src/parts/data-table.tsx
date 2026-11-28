@@ -43,7 +43,7 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
   sort?: DataTableSort | undefined
   /** A press on a sortable head: the same column turns its direction, another starts at its `sortFirst`. */
   onSortChange?: ((sort: DataTableSort) => void) | undefined
-  /** The pager under the table, when the status is `ready`. */
+  /** The pager under the table, when the status is `ready` and `total` is more than 0. */
   pager?: Omit<PagerProps, 'size'> | undefined
   status?: DataTableStatus | undefined
   /** The line for `empty`, `noMatch` or `error`, such as "No idea matches the search". */
@@ -123,7 +123,8 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
         {/* Always in the page, so a screen reader hears the line when a search empties the table. */}
         <Status role="status">{ready || status === 'loading' ? '' : statusText}</Status>
       </Frame>
-      {ready && pager !== undefined && rows.length > 0 ? <Pager {...pager} size={layout} /> : null}
+      {/* Kept while other pages have rows, so a page emptied by a removal can still go back. */}
+      {ready && pager !== undefined && pager.total > 0 ? <Pager {...pager} size={layout} /> : null}
     </Root>
   )
 }

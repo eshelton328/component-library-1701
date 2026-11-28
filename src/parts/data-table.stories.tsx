@@ -7,7 +7,6 @@ import { DataTable, type DataTableColumn, type DataTableProps } from './data-tab
 import { StatusPill } from './status-pill'
 
 const frame = css({ bg: 'bg.canvas', p: '24' })
-
 // Design data of the Ideas frames (D08 262:206 and on).
 type Idea = { id: string; title: string; tags: string; kind: string; state: 'open' | 'needsYou'; updated: string }
 const ideas: Idea[] = [

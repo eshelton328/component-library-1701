@@ -4113,14 +4113,26 @@ const footEdges: StoryObj<typeof meta> = {
     await wait(motionMs + 150)
     closing.stop()
     off.push(...movesInOrder('close', closing.moves, closing.heard, closing.acts))
-    // The close's first frame: the composer is where the keyboard's curve has it at that time (the space is 0 there).
+    // The close's first frame drawn after its start: the composer is where the dock's rule has it at that time. The rule
+    // (app-shell.tsx, the move's comment): a part moves only with the keyboard's px above the space under its frame
+    // (the tab bar's 34 px here), from where it is drawn to its end, in step with that reach. The composer starts on
+    // the keyboard (the space is 0 there) and ends `foot` px above the tab bar, so the foot comes back spread over the
+    // move, and a frame drawn later is further off the bare keyboard curve (NCC-54: 2.3 px on a frame drawn late).
     const started = closing.moves[0] ?? 0
     const closeStart = Number(root.dataset.keyboardEnd) - motionMs
-    const first = closing.frames.find((f) => f.at > started)
+    const under = 34
+    const reach = (inset: number) => Math.max(0, inset - under)
+    const from = 844 - keyboard
+    const to = 844 - under - foot
+    const onRule = (drawn: number) => {
+      const covered = keyboard * (1 - curveAt(drawn - closeStart))
+      return from + ((to - from) * (reach(keyboard) - reach(covered))) / (reach(keyboard) - reach(0))
+    }
+    const first = closing.frames.find((f) => f.drawn > started)
     if (first === undefined) off.push('close: no frame')
     else {
-      const want = 844 - keyboard * (1 - curveAt(Math.max(first.drawn, started) - closeStart))
-      if (Math.abs(first.composer.bottom - want) > 1) off.push(`close start: composer ${first.composer.bottom.toFixed(1)}, curve ${want.toFixed(1)}`)
+      const want = onRule(first.drawn)
+      if (Math.abs(first.composer.bottom - want) > 1) off.push(`close start: composer ${first.composer.bottom.toFixed(1)}, rule ${want.toFixed(1)}`)
     }
     await expect(composer().bottom).toBe(844 - 34 - foot)
     await expect(off).toEqual([])

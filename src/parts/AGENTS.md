@@ -93,3 +93,11 @@ under their purpose group, never under "Parts" (d-065).
   `onPageSizeChange`; the caller sets the page after a size change. The
   page picks `size` (`desktop`, `tablet`, `phone`), never a window
   measure; `phone` draws no Rows picker.
+- `DataTableToolbar` is the row over a data table or a page's list: the
+  search, the filter chips with counts and an `end` slot for the page's
+  own controls (Sort and Filter menus, a view switch, a legend). It
+  filters nothing; the page holds the query and the picked chips and
+  counts each chip. `layout` comes from the page: `desktop` keeps one row
+  with the 320 px search (`shell.searchField`); `tablet` and `phone` give
+  the search the row and put the chips on a row of their own
+  (`data-table-toolbar.stories.tsx`).

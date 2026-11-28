@@ -11,6 +11,7 @@ import { ButtonVariantProps } from '../../styled-system/recipes';
 import { CalloutVariantProps } from '../../styled-system/recipes';
 import type { ComponentProps } from 'react';
 import type { ComponentPropsWithRef } from 'react';
+import { DataTableToolbarVariantProps } from '../../styled-system/recipes';
 import { DialogVariantProps } from '../../styled-system/recipes';
 import { ErrorStateVariantProps } from '../../styled-system/recipes';
 import { FileBrowserVariantProps } from '../../styled-system/recipes';
@@ -532,6 +533,34 @@ export type DailyBarChartProps = {
     legend?: string | undefined;
     axisLabels?: DailyAxisLabels | undefined;
     formatValue?: ((value: number) => string) | undefined;
+};
+
+// @public
+export function DataTableToolbar(input: DataTableToolbarProps): JSX.Element;
+
+// @public
+export type DataTableToolbarChips = {
+    label: string;
+    items: readonly FilterChip[];
+    value: readonly string[];
+    onValueChange?: ((value: string[]) => void) | undefined;
+};
+
+// @public (undocumented)
+export type DataTableToolbarProps = Scalar<DataTableToolbarVariantProps> & {
+    search: DataTableToolbarSearch;
+    chips?: DataTableToolbarChips | undefined;
+    end?: ReactNode;
+    disabled?: boolean | undefined;
+};
+
+// @public
+export type DataTableToolbarSearch = {
+    label: string;
+    placeholder?: string | undefined;
+    value: string;
+    onValueChange?: ((value: string) => void) | undefined;
+    clearLabel?: string | undefined;
 };
 
 // @public

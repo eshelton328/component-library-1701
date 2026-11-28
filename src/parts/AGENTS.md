@@ -101,3 +101,8 @@ under their purpose group, never under "Parts" (d-065).
   with the 320 px search (`shell.searchField`); `tablet` and `phone` give
   the search the row and put the chips on a row of their own
   (`data-table-toolbar.stories.tsx`).
+- `DataTable` is a table of records in a `Panel variant="section"`: heads
+  with sort marks (`aria-sort`; a press reports the next sort), the rows
+  the caller passes, a status line that is always in the DOM, skeleton
+  rows while loading, and the Pager. It filters, sorts and pages nothing
+  (`data-table.stories.tsx`).

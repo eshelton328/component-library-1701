@@ -333,7 +333,9 @@ function useVisualViewportFit(diagnostic: RefObject<((diagnostic: AppShellDiagno
     // animations end. In between, the dock writes no style and no scroll position and changes no box, so a page that
     // works on each resize or scroll of its thread has nothing to do mid-move (`DockFrameWork`).
     // A part moves as the keyboard covers its frame: not while the keyboard is under the detail's foot (the safe area)
-    // or the space under the footer (a tab bar), and with each px of it above that. So each animation holds the
+    // or the space under the footer (a tab bar), and in step with its reach above that: from where the part is drawn to
+    // its end, so a space under a footer's content that differs at the two ends (a ScrollFrame `foot`) comes back
+    // spread over the move (FootEdges). So each animation holds the
     // curve's values at `motionSteps` points, even in the curve's own parameter, and at the bend where the keyboard
     // comes over the frame, each with the curve's part up to the next point as its easing (`partEasing`).
     // Before the time of its start (`now`, which a busy frame can draw: its time is when the frame began) a part holds

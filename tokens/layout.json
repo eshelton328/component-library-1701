@@ -273,6 +273,16 @@
         "$value": { "value": 320, "unit": "px" },
         "$description": "Width of the search field in a desktop DataTableToolbar, beside its filter chips (Projects Ideas D08 262:143, QA D06). Not for a search that takes the row's free width, such as the Inbox list tools or a tablet or phone toolbar."
       },
+      "rowAction": {
+        "$type": "dimension",
+        "$value": { "value": 92, "unit": "px" },
+        "$description": "Width of the button at the end of a DataTable row with a pointer, such as Launch, Stop or Open (Projects QA D06 256:222, 256:396). Not for a touch layout, which takes rowActionTouch, or for other buttons, which are as wide as their label."
+      },
+      "rowActionTouch": {
+        "$type": "dimension",
+        "$value": { "value": 108, "unit": "px" },
+        "$description": "Width of the button at the end of a DataTable row on a tablet or phone (Projects QA T06b 257:171). Not for a pointer layout, which takes rowAction."
+      },
       "popoverLg": {
         "$type": "dimension",
         "$value": { "value": 360, "unit": "px" },

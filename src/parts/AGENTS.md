@@ -104,5 +104,10 @@ under their purpose group, never under "Parts" (d-065).
 - `DataTable` is a table of records in a `Panel variant="section"`: heads
   with sort marks (`aria-sort`; a press reports the next sort), the rows
   the caller passes, a status line that is always in the DOM, skeleton
-  rows while loading, and the Pager. It filters, sorts and pages nothing
+  rows while loading, and the Pager. It filters, sorts and pages nothing.
+  The first cell opens the row (a link with `rowHref`, else a button with
+  `onRowSelect`), and its cover takes a press anywhere on the row. A
+  `rowAction` sits over that cover and is never inside the link; it takes
+  `shell.rowAction` (92) or `shell.rowActionTouch` (108). A column with
+  `tablet: 'hide'` is left out on a tablet or phone
   (`data-table.stories.tsx`).

@@ -10,12 +10,17 @@ import { scrollAreaX } from './scroll-area'
 //   sortable head is a button with its sort mark 4 after the label, 12 px.
 // - rows: Regular 12/16 (small) fg.muted, 8 by 12, centred on the row's
 //   height, a 1 px line under each row but the last.
+// - A row that opens: its first cell's link or button covers the row
+//   (`::after`), so a click anywhere on it opens the row; the row action
+//   sits over that cover, so its tap never opens the row.
+// - The row action cell is rowAction wide (92) with a pointer and
+//   rowActionTouch (108) on a tablet or phone (QA D06 256:222, T06b 257:171).
 // A table wider than its panel scrolls sideways in the frame.
 export const dataTable = defineSlotRecipe({
   className: 'data-table',
-  jsx: ['DataTable'],
+  jsx: ['DataTable', 'DataTableTitle'],
   staticCss: ['*'],
-  slots: ['root', 'frame', 'table', 'headCell', 'sort', 'row', 'cell', 'status'],
+  slots: ['root', 'frame', 'table', 'headCell', 'sort', 'row', 'cell', 'content', 'open', 'action', 'status', 'title', 'detail', 'hidden'],
   base: {
     root: { display: 'flex', flexDirection: 'column', gap: '12', minW: '0' },
     frame: {
@@ -26,6 +31,8 @@ export const dataTable = defineSlotRecipe({
       borderStyle: 'solid',
       borderColor: 'border.default',
       borderRadius: 'lg',
+      // A stacking context, so the row action's z-index stays under the library's menus and dialogs.
+      isolation: 'isolate',
       // The frame takes the focus, so the arrow keys scroll a wide table (Safari does not focus a box that scrolls).
       outline: 'none',
       [focusRing]: { outlineWidth: 'strong', outlineStyle: 'solid', outlineColor: 'border.focus', outlineOffset: '2' },
@@ -61,7 +68,12 @@ export const dataTable = defineSlotRecipe({
       '&[data-dir=asc] svg': { transform: 'scaleY(-1)' },
     },
     row: {
+      position: 'relative',
       '&:not(:last-child)': { borderBottomWidth: 'default', borderBottomStyle: 'solid', borderBottomColor: 'border.default' },
+      '&:has(.data-table__open)': { cursor: 'pointer', _hover: { bg: 'surface.selected' } },
+      // The keyboard focus of the row's link or button rings the whole row.
+      // The same condition as `focusRing`, on the row's link or button.
+      '&:has(.data-table__open:is(:focus-visible, [data-focus-visible]):not([data-focus-quiet]))': { outlineWidth: 'strong', outlineStyle: 'solid', outlineColor: 'border.focus' },
     },
     cell: {
       py: '8',
@@ -70,11 +82,44 @@ export const dataTable = defineSlotRecipe({
       verticalAlign: 'middle',
       '&[data-align=end]': { textAlign: 'end' },
     },
+    // The first cell's content: presses go through it to the opener's cover, except on a control in it.
+    content: {
+      display: 'block',
+      pointerEvents: 'none',
+      '& :is(a, button, input, select, textarea, [tabindex])': { pointerEvents: 'auto', position: 'relative', zIndex: '1' },
+    },
+    // The opener: empty, named by the content, with a cover over the row.
+    open: {
+      display: 'block',
+      p: '0',
+      bg: 'transparent',
+      border: 'none',
+      cursor: 'pointer',
+      outline: 'none',
+      WebkitTapHighlightColor: 'transparent',
+      _after: { content: '""', position: 'absolute', inset: '0' },
+    },
+    action: {
+      position: 'relative',
+      zIndex: '1',
+      py: '8',
+      px: '12',
+      textAlign: 'end',
+      // Presses on the cell's padding, or on a row with no action, go through to the row's cover.
+      pointerEvents: 'none',
+      '& > *': { w: '100%', pointerEvents: 'auto' },
+    },
     status: { textStyle: 'small', color: 'fg.muted', '&:not(:empty)': { py: '12', px: '12' } },
+    title: { display: 'block', textStyle: 'bodySm', color: 'fg.default' },
+    detail: { display: 'block', mt: '2', textStyle: 'small', color: 'fg.muted' },
+    hidden: { srOnly: true },
   },
   variants: {
-    // The page's size: it picks the Pager's size; the table draws the same on each.
-    layout: { desktop: {}, tablet: {}, phone: {} },
+    layout: {
+      desktop: { action: { '& > *': { w: 'shell.rowAction' } } },
+      tablet: { action: { '& > *': { w: 'shell.rowActionTouch' } } },
+      phone: { action: { '& > *': { w: 'shell.rowActionTouch' } } },
+    },
   },
   defaultVariants: { layout: 'desktop' },
 })

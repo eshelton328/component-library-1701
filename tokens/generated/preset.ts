@@ -216,6 +216,14 @@ export default definePreset({
               "value": "64px",
               "description": "Width of the desktop nav rail."
             },
+            "rowAction": {
+              "value": "92px",
+              "description": "Width of the button at the end of a DataTable row with a pointer, such as Launch, Stop or Open (Projects QA D06 256:222, 256:396). Not for a touch layout, which takes rowActionTouch, or for other buttons, which are as wide as their label."
+            },
+            "rowActionTouch": {
+              "value": "108px",
+              "description": "Width of the button at the end of a DataTable row on a tablet or phone (Projects QA T06b 257:171). Not for a pointer layout, which takes rowAction."
+            },
             "safeAreaBottom": {
               "value": "34px",
               "description": "Bottom padding for the phone home indicator."

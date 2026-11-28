@@ -6,11 +6,7 @@ import { atTextSize, textSizes, textSpills } from '../controls/text-size.testing
 import { DataTable, type DataTableColumn, type DataTableProps } from './data-table'
 import { StatusPill } from './status-pill'
 
-const frames = {
-  desktop: css({ bg: 'bg.canvas', p: '24' }),
-  tablet: css({ bg: 'bg.canvas', p: '16', w: 'shell.dialogWide' }),
-  phone: css({ bg: 'bg.canvas', p: '16', w: 'shell.dialogWide' }),
-}
+const frame = css({ bg: 'bg.canvas', p: '24' })
 
 // Design data of the Ideas frames (D08 262:206 and on).
 type Idea = { id: string; title: string; tags: string; kind: string; state: 'open' | 'needsYou'; updated: string }
@@ -29,17 +25,10 @@ const columns: DataTableColumn<Idea>[] = [
 
 type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'> & { rows?: Idea[] | undefined }
 
-function Table({ layout = 'desktop', rows = ideas, ...props }: Args) {
+function Table({ rows = ideas, ...props }: Args) {
   return (
-    <div className={frames[layout]}>
-      <DataTable
-        {...props}
-        label="Ideas"
-        layout={layout}
-        rows={rows}
-        rowKey={(i) => i.id}
-        columns={columns}
-      />
+    <div className={frame}>
+      <DataTable {...props} label="Ideas" rows={rows} rowKey={(i) => i.id} columns={columns} />
     </div>
   )
 }

@@ -105,7 +105,9 @@ export const dataTable = defineSlotRecipe({
       py: '8',
       px: '12',
       textAlign: 'end',
-      '& > *': { w: '100%' },
+      // Presses on the cell's padding, or on a row with no action, go through to the row's cover.
+      pointerEvents: 'none',
+      '& > *': { w: '100%', pointerEvents: 'auto' },
     },
     status: { textStyle: 'small', color: 'fg.muted', '&:not(:empty)': { py: '12', px: '12' } },
     title: { display: 'block', textStyle: 'bodySm', color: 'fg.default' },

@@ -150,12 +150,16 @@ const openPlay: Story['play'] = async ({ canvasElement, args }) => {
   await real.click(launch)
   await expect(args.onAction).toHaveBeenCalledTimes(2)
   await expect(args.onRowSelect).toHaveBeenCalledTimes(2)
+  // A press on the action cell's padding, beside Launch, opens the row.
+  const cell = launch.closest('td') ?? launch
+  await real.click(cell, { position: { x: 4, y: box(cell).height / 2 }, force: true })
+  await expect(args.onRowSelect).toHaveBeenCalledTimes(3)
   // A link in the first cell is not inside the row's button, and its press opens only the link.
   await expect(canvasElement.querySelector('tbody :is(a, button) :is(a, button)')).toBeNull()
   openPr.mockClear()
   await real.click(canvas.getByRole('link', { name: '#535' }))
   await expect(openPr).toHaveBeenCalledWith('#535')
-  await expect(args.onRowSelect).toHaveBeenCalledTimes(2)
+  await expect(args.onRowSelect).toHaveBeenCalledTimes(3)
 }
 
 /** A row that opens, with an action at its end: a click on the row opens it, a click on Launch only launches. */

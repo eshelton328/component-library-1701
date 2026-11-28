@@ -12,6 +12,7 @@ import { CalloutVariantProps } from '../../styled-system/recipes';
 import type { ComponentProps } from 'react';
 import type { ComponentPropsWithRef } from 'react';
 import { DataTableToolbarVariantProps } from '../../styled-system/recipes';
+import { DataTableVariantProps } from '../../styled-system/recipes';
 import { DialogVariantProps } from '../../styled-system/recipes';
 import { ErrorStateVariantProps } from '../../styled-system/recipes';
 import { FileBrowserVariantProps } from '../../styled-system/recipes';
@@ -534,6 +535,43 @@ export type DailyBarChartProps = {
     axisLabels?: DailyAxisLabels | undefined;
     formatValue?: ((value: number) => string) | undefined;
 };
+
+// @public
+export function DataTable<Row>(input: DataTableProps<Row>): JSX.Element;
+
+// @public (undocumented)
+export type DataTableColumn<Row> = {
+    id: string;
+    header: string;
+    cell: (row: Row) => ReactNode;
+    align?: 'start' | 'end' | undefined;
+    width?: 'fill' | 'auto' | undefined;
+    sortable?: boolean | undefined;
+    sortFirst?: 'asc' | 'desc' | undefined;
+};
+
+// @public (undocumented)
+export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
+    label: string;
+    rows: readonly Row[];
+    rowKey: (row: Row) => string;
+    columns: readonly DataTableColumn<Row>[];
+    sort?: DataTableSort | undefined;
+    onSortChange?: ((sort: DataTableSort) => void) | undefined;
+    pager?: Omit<PagerProps, 'size'> | undefined;
+    status?: DataTableStatus | undefined;
+    statusText?: string | undefined;
+    loadingRows?: number | undefined;
+};
+
+// @public (undocumented)
+export type DataTableSort = {
+    column: string;
+    dir: 'asc' | 'desc';
+};
+
+// @public (undocumented)
+export type DataTableStatus = 'ready' | 'loading' | 'empty' | 'noMatch' | 'error';
 
 // @public
 export function DataTableToolbar(input: DataTableToolbarProps): JSX.Element;

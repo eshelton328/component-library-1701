@@ -1228,6 +1228,7 @@ export type ListRowProps = Scalar<ListRowVariantProps> & {
     finished?: boolean | undefined;
     level?: 0 | 1 | 2 | undefined;
     onSelect?: (() => void) | undefined;
+    expanded?: boolean | undefined;
     dotLabel?: string | undefined;
 };
 

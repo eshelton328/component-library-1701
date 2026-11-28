@@ -75,6 +75,14 @@ export type ListRowProps = Scalar<ListRowVariantProps> & {
    * `actions`), and drops it when the press ends, so a tap shows without leaving the row highlighted.
    */
   onSelect?: (() => void) | undefined
+  /**
+   * Whether the rows this row opens are shown, for a row whose `onSelect` opens and closes nested rows under it (a
+   * disclosure, such as a group row with its items below). With `onSelect`, `true` and `false` set
+   * `aria-expanded` on the title button, so a screen reader says the row is expanded or collapsed. Without it, the
+   * button has no `aria-expanded`. It draws nothing, and on a row with no `onSelect` or a `loading` row it has no
+   * effect. The caller shows or hides the nested rows.
+   */
+  expanded?: boolean | undefined
   /** What a screen reader reads for the `dot`, such as "New". Without it the dot is hidden from screen readers. */
   dotLabel?: string | undefined
 }
@@ -129,7 +137,7 @@ export type ListRowProps = Scalar<ListRowVariantProps> & {
  *   `column`, the default, keeps `trailing` in its own column after the
  *   body.
  */
-export function ListRow({ title, loading = false, highlight, meta, metaTrailing, leading, trailing, children, actions, selected = false, running = false, snoozed = false, finished = false, level = 0, onSelect, dotLabel, variant, density, padding, metaStyle, surface, trailingAlign, leadingGap, bodyAlign, dot, dotPosition, trailingPlacement }: ListRowProps) {
+export function ListRow({ title, loading = false, highlight, meta, metaTrailing, leading, trailing, children, actions, selected = false, running = false, snoozed = false, finished = false, level = 0, onSelect, expanded, dotLabel, variant, density, padding, metaStyle, surface, trailingAlign, leadingGap, bodyAlign, dot, dotPosition, trailingPlacement }: ListRowProps) {
   // A sidebar row has one line of title; a cut title shows in full in a tooltip. An Inbox title wraps. At the Default
   // and Large text sizes (d-131) the sidebar title and text meta wrap too and the row grows, as an iOS list row does.
   // With `highlight`, the matches of the query are marked; a cut title's tooltip shows the plain title.
@@ -166,7 +174,7 @@ export function ListRow({ title, loading = false, highlight, meta, metaTrailing,
     !pressable ? (
       <TitleText aria-current={selected ? 'true' : undefined}>{titleText}</TitleText>
     ) : (
-      <TitleButton type="button" aria-current={selected ? 'true' : undefined} onClick={onSelect}>
+      <TitleButton type="button" aria-current={selected ? 'true' : undefined} aria-expanded={expanded} onClick={onSelect}>
         {titleText}
       </TitleButton>
     )

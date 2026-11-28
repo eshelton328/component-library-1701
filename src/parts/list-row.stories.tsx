@@ -1289,3 +1289,60 @@ const growRowsPlay: StoryObj<typeof meta>['play'] = async ({ canvasElement }) =>
 /** Sidebar rows at Small, Default and Large: the larger sizes wrap the title and the meta. */
 export const GrowTextSizesDark: StoryObj<typeof meta> = { render: () => <GrowRows />, play: growRowsPlay, globals: { mode: 'dark', textSize: 'small' } }
 export const GrowTextSizesLight: StoryObj<typeof meta> = { render: () => <GrowRows />, play: growRowsPlay, globals: { mode: 'light', textSize: 'small' } }
+
+const onDisclosure = fn()
+
+/** A group row that opens and closes the rows under it, as the Projects page's Context drift group does (d-135). */
+function DisclosureRows() {
+  const [open, setOpen] = useState(false)
+  return (
+    <main className={page}>
+      <div className={inboxList}>
+        <Stack gap="2">
+          <ListRow
+            title="Context drift"
+            meta="3 files"
+            trailing="2h"
+            expanded={open}
+            onSelect={() => {
+              onDisclosure()
+              setOpen((value) => !value)
+            }}
+          />
+          {open ? <ListRow level={1} title="AGENTS.md" meta="the-bridge" trailing="2h" onSelect={() => undefined} /> : null}
+          <ListRow title="A row without expanded" meta="ncc-1701" trailing="1d" onSelect={() => undefined} />
+          <ListRow title="Expanded without onSelect" meta="ncc-1701" trailing="1d" expanded />
+          <ListRow title="Loading" loading expanded onSelect={() => undefined} />
+        </Stack>
+      </div>
+    </main>
+  )
+}
+
+// With onSelect, `expanded` is the title button's aria-expanded, and a press flips it; without it, or on a row that is
+// not a button, there is no aria-expanded.
+const disclosurePlay: StoryObj<typeof meta>['play'] = async ({ canvasElement }) => {
+  onDisclosure.mockClear()
+  const canvas = within(canvasElement)
+  const group = canvas.getByRole('button', { name: 'Context drift' })
+  await expect(group).toHaveAttribute('aria-expanded', 'false')
+  await expect(canvas.queryByRole('button', { name: 'AGENTS.md' })).toBeNull()
+  await userEvent.click(group)
+  await expect(onDisclosure).toHaveBeenCalledTimes(1)
+  await expect(group).toHaveAttribute('aria-expanded', 'true')
+  await expect(canvas.getByRole('button', { name: 'AGENTS.md' })).not.toHaveAttribute('aria-expanded')
+  // Enter closes it again.
+  group.focus()
+  await userEvent.keyboard('{Enter}')
+  await expect(onDisclosure).toHaveBeenCalledTimes(2)
+  await expect(group).toHaveAttribute('aria-expanded', 'false')
+  await expect(canvas.queryByRole('button', { name: 'AGENTS.md' })).toBeNull()
+  // A row without expanded is as before: no aria-expanded.
+  await expect(canvas.getByRole('button', { name: 'A row without expanded' })).not.toHaveAttribute('aria-expanded')
+  // A row with no onSelect, or a loading row, is not a button and has no aria-expanded.
+  await expect(canvas.queryByRole('button', { name: 'Expanded without onSelect' })).toBeNull()
+  await expect(canvasElement.querySelectorAll('[aria-expanded]')).toHaveLength(1)
+}
+
+export const DisclosureDark: StoryObj<typeof meta> = { render: () => <DisclosureRows />, globals: { mode: 'dark' }, play: disclosurePlay }
+export const DisclosureLight: StoryObj<typeof meta> = { render: () => <DisclosureRows />, globals: { mode: 'light' }, play: disclosurePlay }

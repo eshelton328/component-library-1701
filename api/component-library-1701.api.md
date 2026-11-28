@@ -548,6 +548,7 @@ export type DataTableColumn<Row> = {
     width?: 'fill' | 'auto' | undefined;
     sortable?: boolean | undefined;
     sortFirst?: 'asc' | 'desc' | undefined;
+    tablet?: 'hide' | undefined;
 };
 
 // @public (undocumented)
@@ -558,6 +559,10 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
     columns: readonly DataTableColumn<Row>[];
     sort?: DataTableSort | undefined;
     onSortChange?: ((sort: DataTableSort) => void) | undefined;
+    rowHref?: ((row: Row) => string) | undefined;
+    onRowSelect?: ((row: Row) => void) | undefined;
+    rowAction?: ((row: Row) => ReactNode) | undefined;
+    actionLabel?: string | undefined;
     pager?: Omit<PagerProps, 'size'> | undefined;
     status?: DataTableStatus | undefined;
     statusText?: string | undefined;
@@ -572,6 +577,15 @@ export type DataTableSort = {
 
 // @public (undocumented)
 export type DataTableStatus = 'ready' | 'loading' | 'empty' | 'noMatch' | 'error';
+
+// @public
+export function DataTableTitle(input: DataTableTitleProps): JSX.Element;
+
+// @public (undocumented)
+export type DataTableTitleProps = {
+    title: string;
+    detail?: ReactNode;
+};
 
 // @public
 export function DataTableToolbar(input: DataTableToolbarProps): JSX.Element;

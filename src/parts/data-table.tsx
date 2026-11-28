@@ -14,7 +14,13 @@ const HeadCell = withContext('th', 'headCell')
 const SortButton = withContext('button', 'sort')
 const Row = withContext('tr', 'row')
 const Cell = withContext('td', 'cell')
+const OpenLink = withContext('a', 'open')
+const OpenButton = withContext('button', 'open')
+const ActionCell = withContext('td', 'action')
 const Status = withContext('div', 'status')
+const TitleText = withContext('span', 'title')
+const DetailText = withContext('span', 'detail')
+const Hidden = withContext('span', 'hidden')
 
 export type DataTableSort = { column: string; dir: 'asc' | 'desc' }
 
@@ -29,6 +35,8 @@ export type DataTableColumn<Row> = {
   sortable?: boolean | undefined
   /** The direction of the first sort on this column; `asc` when not set. A date column takes `desc`. */
   sortFirst?: 'asc' | 'desc' | undefined
+  /** `hide` leaves the column out on a tablet or phone, where the frames show fewer columns. */
+  tablet?: 'hide' | undefined
 }
 
 export type DataTableStatus = 'ready' | 'loading' | 'empty' | 'noMatch' | 'error'
@@ -43,6 +51,14 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
   sort?: DataTableSort | undefined
   /** A press on a sortable head: the same column turns its direction, another starts at its `sortFirst`. */
   onSortChange?: ((sort: DataTableSort) => void) | undefined
+  /** The first cell becomes a link to this address, and a click anywhere on the row follows it. */
+  rowHref?: ((row: Row) => string) | undefined
+  /** Without `rowHref`: the first cell becomes a button, and a click anywhere on the row calls this. */
+  onRowSelect?: ((row: Row) => void) | undefined
+  /** A control at the end of each row, such as Launch or Open; its press never opens the row. */
+  rowAction?: ((row: Row) => ReactNode) | undefined
+  /** The name of the action column's head, read by a screen reader only. */
+  actionLabel?: string | undefined
   /** The pager under the table, when the status is `ready` and `total` is more than 0. */
   pager?: Omit<PagerProps, 'size'> | undefined
   status?: DataTableStatus | undefined
@@ -54,13 +70,27 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
 
 /**
  * A table of records, such as a project's ideas or its QA items: the heads
- * with their sort marks, the rows, a status line and the pager. It filters, sorts
+ * with their sort marks, a row that opens (a link or a button), an action
+ * at the end of each row, a status line and the pager. It filters, sorts
  * and pages nothing: the caller passes the rows of the page shown and
  * reports. Put it in a `Panel variant="section"`, under a
  * `DataTableToolbar`. `layout` comes from the page, never a window measure.
  */
-export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChange, pager, status = 'ready', statusText, loadingRows = 5, layout = 'desktop' }: DataTableProps<Row>) {
+export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChange, rowHref, onRowSelect, rowAction, actionLabel, pager, status = 'ready', statusText, loadingRows = 5, layout = 'desktop' }: DataTableProps<Row>) {
+  const shown = layout === 'desktop' ? columns : columns.filter((c) => c.tablet !== 'hide')
   const ready = status === 'ready'
+  const opens = (row: Row, content: ReactNode) => {
+    if (rowHref !== undefined) return <OpenLink href={rowHref(row)}>{content}</OpenLink>
+    if (onRowSelect !== undefined)
+      return (
+        <OpenButton type="button" onClick={() => {
+            onRowSelect(row)
+          }}>
+          {content}
+        </OpenButton>
+      )
+    return content
+  }
   const press = (column: DataTableColumn<Row>) => {
     const dir = sort?.column === column.id ? (sort.dir === 'asc' ? 'desc' : 'asc') : (column.sortFirst ?? 'asc')
     onSortChange?.({ column: column.id, dir })
@@ -71,7 +101,7 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
         <TableEl aria-label={label} aria-busy={status === 'loading' ? true : undefined}>
           <thead>
             <tr>
-              {columns.map((c) => {
+              {shown.map((c) => {
                 const active = sort?.column === c.id ? sort.dir : undefined
                 return (
                   <HeadCell
@@ -94,27 +124,30 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
                   </HeadCell>
                 )
               })}
+              {rowAction === undefined ? null : <HeadCell scope="col"><Hidden>{actionLabel}</Hidden></HeadCell>}
             </tr>
           </thead>
           <tbody>
             {status === 'loading'
               ? Array.from({ length: loadingRows }, (_, i) => (
                   <Row key={i}>
-                    {columns.map((c) => (
+                    {shown.map((c) => (
                       <Cell key={c.id}>
                         <Skeleton />
                       </Cell>
                     ))}
+                    {rowAction === undefined ? null : <Cell />}
                   </Row>
                 ))
               : ready
                 ? rows.map((row) => (
                     <Row key={rowKey(row)}>
-                      {columns.map((c) => (
+                      {shown.map((c, i) => (
                         <Cell key={c.id} data-align={c.align}>
-                          {c.cell(row)}
+                          {i === 0 ? opens(row, c.cell(row)) : c.cell(row)}
                         </Cell>
                       ))}
+                      {rowAction === undefined ? null : <ActionCell>{rowAction(row)}</ActionCell>}
                     </Row>
                   ))
                 : null}
@@ -126,5 +159,21 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
       {/* Kept while other pages have rows, so a page emptied by a removal can still go back. */}
       {ready && pager !== undefined && pager.total > 0 ? <Pager {...pager} size={layout} /> : null}
     </Root>
+  )
+}
+
+export type DataTableTitleProps = {
+  title: string
+  /** The line under the title, such as the record's purpose or a PR number. */
+  detail?: ReactNode
+}
+
+/** A row's title (Regular 13/20, fg.default) over its detail line (12/16, fg.muted), as the Ideas and QA tables draw it. */
+export function DataTableTitle({ title, detail }: DataTableTitleProps) {
+  return (
+    <>
+      <TitleText>{title}</TitleText>
+      {detail === undefined || detail === null ? null : <DetailText>{detail}</DetailText>}
+    </>
   )
 }

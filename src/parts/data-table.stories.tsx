@@ -62,6 +62,11 @@ const box = (el: Element) => el.getBoundingClientRect()
 const desktopPlay: Story['play'] = async ({ canvasElement, args }) => {
   const canvas = within(canvasElement)
   await expectScrollAreas(canvasElement, 'x', '.data-table__frame')
+  // The frame is the first stop of the Tab key and shows the ring, so the arrow keys scroll a wide table (Safari).
+  const frame = canvasElement.querySelector('.data-table__frame')
+  await userEvent.tab()
+  await expect(document.activeElement).toBe(frame)
+  await expect(frame === null ? '' : getComputedStyle(frame).outlineStyle).toBe('solid')
   const table = canvas.getByRole('table', { name: 'Ideas' })
   const [head] = within(table).getAllByRole('row')
   if (head === undefined) throw new Error('no rows')

@@ -67,7 +67,7 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
   }
   return (
     <Root layout={layout}>
-      <Frame>
+      <Frame tabIndex={0}>
         <TableEl aria-label={label} aria-busy={status === 'loading' ? true : undefined}>
           <thead>
             <tr>

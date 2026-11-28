@@ -26,6 +26,9 @@ export const dataTable = defineSlotRecipe({
       borderStyle: 'solid',
       borderColor: 'border.default',
       borderRadius: 'lg',
+      // The frame takes the focus, so the arrow keys scroll a wide table (Safari does not focus a box that scrolls).
+      outline: 'none',
+      [focusRing]: { outlineWidth: 'strong', outlineStyle: 'solid', outlineColor: 'border.focus', outlineOffset: '2' },
     },
     table: { w: '100%', borderCollapse: 'collapse', textStyle: 'small', color: 'fg.muted' },
     headCell: {

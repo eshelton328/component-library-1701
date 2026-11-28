@@ -157,7 +157,10 @@ const openPlay: Story['play'] = async ({ canvasElement, args }) => {
   // A link in the first cell is not inside the row's button, and its press opens only the link.
   await expect(canvasElement.querySelector('tbody :is(a, button) :is(a, button)')).toBeNull()
   openPr.mockClear()
-  await real.click(canvas.getByRole('link', { name: '#535' }))
+  // Through its row, as the clicks above: the runner finds a bare link by a short name ('#'), which can match another.
+  const pr = canvas.getByRole('link', { name: '#535' })
+  const prRow = pr.closest('tr') ?? pr
+  await real.click(prRow, { position: { x: box(pr).x - box(prRow).x + box(pr).width / 2, y: box(pr).y - box(prRow).y + box(pr).height / 2 } })
   await expect(openPr).toHaveBeenCalledWith('#535')
   await expect(args.onRowSelect).toHaveBeenCalledTimes(3)
 }

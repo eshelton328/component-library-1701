@@ -129,6 +129,12 @@ const openPlay: Story['play'] = async ({ canvasElement, args }) => {
   await userEvent.click(launch)
   await expect(args.onAction).toHaveBeenCalledWith('projects')
   await expect(args.onRowSelect).not.toHaveBeenCalled()
+  // A layer later in the page with no z-index, as a portalled menu, draws over the action (the frame isolates it).
+  const layer = document.body.appendChild(document.createElement('div'))
+  Object.assign(layer.style, { position: 'fixed', inset: '0' })
+  const over = document.elementFromPoint(box(launch).x + box(launch).width / 2, box(launch).y + box(launch).height / 2)
+  layer.remove()
+  await expect(over).toBe(layer)
   // A press anywhere else on the row opens it, also on a cell after the first: the row's button covers that cell.
   const tags = canvas.getAllByText('area/the-bridge')[0] ?? open
   const hit = document.elementFromPoint(box(tags).x + box(tags).width / 2, box(tags).y + box(tags).height / 2)

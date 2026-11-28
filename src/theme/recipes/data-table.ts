@@ -31,6 +31,8 @@ export const dataTable = defineSlotRecipe({
       borderStyle: 'solid',
       borderColor: 'border.default',
       borderRadius: 'lg',
+      // A stacking context, so the row action's z-index stays under the library's menus and dialogs.
+      isolation: 'isolate',
       // The frame takes the focus, so the arrow keys scroll a wide table (Safari does not focus a box that scrolls).
       outline: 'none',
       [focusRing]: { outlineWidth: 'strong', outlineStyle: 'solid', outlineColor: 'border.focus', outlineOffset: '2' },

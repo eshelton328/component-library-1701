@@ -2314,8 +2314,9 @@ const lateStep: StoryObj<typeof meta> = {
     await expect(riseOf(footer)).toBe(268)
     record.stop()
     // From one frame after the move's end (the recorder can run before the hook in a frame), every frame shows the
-    // dock on the keyboard.
-    const after = record.frames.filter((f) => f.at >= atEnd).slice(1)
+    // dock on the keyboard. A frame counts by its drawn time, not the recorder's clock: a busy frame runs after the
+    // end but draws a time from before it, when the dock was still on its way (NCC-39, "drawn 77557.5, rise 266.551").
+    const after = record.frames.filter((f) => f.drawn >= atEnd).slice(1)
     await expect(after.length).toBeGreaterThan(0)
     await expect(after.filter((f) => f.inset !== '267px' && f.inset !== '268px')).toEqual([])
   }),

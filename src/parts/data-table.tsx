@@ -134,7 +134,8 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
     <Root layout={layout}>
       <Frame tabIndex={layout === 'phone' ? undefined : 0}>
         {layout === 'phone' ? (
-          <List aria-label={label} aria-busy={status === 'loading' ? true : undefined}>
+          // The role is explicit: Safari drops a list's role when its markers are removed (`list-style: none`).
+          <List role="list" aria-label={label} aria-busy={status === 'loading' ? true : undefined}>
             {status === 'loading'
               ? Array.from({ length: loadingRows }, (_, i) => (
                   <CardItem key={i}>

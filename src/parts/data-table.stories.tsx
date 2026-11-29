@@ -284,7 +284,10 @@ const phonePlay: Story['play'] = async ({ canvasElement }) => {
   await expect(canvas.queryByRole('table')).toBeNull()
   const frame = slot(canvasElement, 'frame')
   await expect([getComputedStyle(frame).borderTopWidth, frame.hasAttribute('tabindex')]).toEqual(['0px', false])
-  const cards = within(canvas.getByRole('list', { name: 'Ideas' })).getAllByRole('listitem')
+  const list = canvas.getByRole('list', { name: 'Ideas' })
+  // Safari reads a list with no markers as a list only with the explicit role.
+  await expect(list).toHaveAttribute('role', 'list')
+  const cards = within(list).getAllByRole('listitem')
   const [first, , , last] = cards
   if (first === undefined || last === undefined) throw new Error('no cards')
   await expect(cards).toHaveLength(4)

@@ -70,9 +70,9 @@ const long: Idea = {
   updated: '19 Nov',
 }
 
-type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'> & { onAction: (id: string) => void; rows?: Idea[] | undefined; noAction?: boolean | undefined }
+type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'> & { onAction: (id: string) => void; rows?: Idea[] | undefined; noAction?: boolean | undefined; noOpen?: boolean | undefined }
 
-function Table({ onAction, layout = 'desktop', rows = ideas, noAction = false, ...props }: Args) {
+function Table({ onAction, layout = 'desktop', rows = ideas, noAction = false, noOpen = false, onRowSelect, ...props }: Args) {
   return (
     <div className={frames[layout]}>
       <DataTable
@@ -82,6 +82,7 @@ function Table({ onAction, layout = 'desktop', rows = ideas, noAction = false, .
         rows={rows}
         rowKey={(i) => i.id}
         columns={columns}
+        onRowSelect={noOpen ? undefined : onRowSelect}
         card={card}
         actionLabel="Actions"
         rowAction={noAction ? undefined : (i) => (
@@ -312,6 +313,19 @@ const phonePlay: Story['play'] = async ({ canvasElement }) => {
 /** The Ideas cards (M08): a link for each card, the title, the purpose, the state, kind and date, and a chevron. */
 export const PhoneDark: Story = { args: { layout: 'phone', noAction: true, rows: [...ideas, long], rowHref: (i: Idea) => `#idea-${i.id}` }, play: phonePlay, globals: { mode: 'dark' } }
 export const PhoneLight: Story = { args: { layout: 'phone', noAction: true, rows: [...ideas, long], rowHref: (i: Idea) => `#idea-${i.id}` }, play: phonePlay, globals: { mode: 'light' } }
+
+const phoneStaticPlay: Story['play'] = async ({ canvasElement }) => {
+  // A card that does not open has no control, so its cut title is a tab stop of its own that shows the whole title.
+  await expect([canvasElement.querySelector('.data-table__open'), canvasElement.querySelector('.data-table__chevron')]).toEqual([null, null])
+  const last = [...canvasElement.querySelectorAll('.data-table__card')].at(-1)
+  if (last === undefined) throw new Error('no cards')
+  if ('__vitest_browser__' in globalThis) await (await import('vitest/browser')).userEvent.keyboard('{Shift}')
+  await expectCutText(slot(last, 'cardTitle'), long.title)
+}
+
+/** Cards that do not open (no `rowHref` or `onRowSelect`): no chevron, and a cut title takes the keyboard focus itself. */
+export const PhoneStaticDark: Story = { args: { layout: 'phone', noAction: true, noOpen: true, rows: [...ideas, long] }, play: phoneStaticPlay, globals: { mode: 'dark' } }
+export const PhoneStaticLight: Story = { args: { layout: 'phone', noAction: true, noOpen: true, rows: [...ideas, long] }, play: phoneStaticPlay, globals: { mode: 'light' } }
 
 const phoneActionPlay: Story['play'] = async ({ canvasElement, args }) => {
   const canvas = within(canvasElement)

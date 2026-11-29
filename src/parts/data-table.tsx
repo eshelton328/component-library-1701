@@ -230,9 +230,11 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
 
 type PhoneCardProps = { name: string; card: DataTableCard | undefined; first: ReactNode; opener: ReactNode; end: ReactNode }
 
-// The card is the owner of its cut text: the pointer on it or the focus on its opener shows the whole text.
+// A card that opens owns its cut text: the pointer on it or the focus on its opener shows the whole text. A card that
+// does not open has no control, so its cut text keeps a tab stop of its own.
 function PhoneCard({ name, card, first, opener, end }: PhoneCardProps) {
   const ref = useRef<HTMLLIElement>(null)
+  const owner = opener === null ? undefined : ref
   return (
     <CardItem ref={ref}>
       {card === undefined ? (
@@ -240,14 +242,14 @@ function PhoneCard({ name, card, first, opener, end }: PhoneCardProps) {
       ) : (
         <OpenContent>
           <CardTitle id={name}>
-            <TruncatedText lines={3} grow owner={ref}>
+            <TruncatedText lines={3} grow owner={owner}>
               {card.title}
             </TruncatedText>
           </CardTitle>
           {card.detail === undefined ? null : (
             <CardDetail>
               {typeof card.detail === 'string' ? (
-                <TruncatedText lines={3} grow owner={ref}>
+                <TruncatedText lines={3} grow owner={owner}>
                   {card.detail}
                 </TruncatedText>
               ) : (

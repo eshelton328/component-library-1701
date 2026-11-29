@@ -525,3 +525,26 @@ const rowKeysMeta: StoryObj<typeof meta> = {
 // Only the story test runner has a real keyboard, so the Storybook UI leaves these out; the test runner runs them.
 export const RowKeysDark: StoryObj<typeof meta> = { ...rowKeysMeta, tags: ['!dev'], globals: { mode: 'dark' } }
 export const RowKeysLight: StoryObj<typeof meta> = { ...rowKeysMeta, tags: ['!dev'], globals: { mode: 'light' } }
+
+/** A long label in a row with `onSelect` is cut in its column, so it never runs over the bars (Small text size). */
+const rowPressLongMeta: StoryObj<typeof meta> = {
+  render: () => (
+    <main className={page}>
+      <div className={narrowBox}>
+        <HorizontalBarChart label="CI jobs" rows={[{ label: 'e2e-tests-with-the-real-server-and-a-long-job-name', value: 12, onSelect: fn() }, { label: 'lint', value: 4, onSelect: fn() }]} />
+      </div>
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const button = canvas.getByRole('button', { name: 'e2e-tests-with-the-real-server-and-a-long-job-name' })
+    const row = button.closest('li')
+    const track = row?.querySelector('.horizontal-bar-chart__track')
+    if (track === null || track === undefined) throw new Error('no track')
+    await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(track.getBoundingClientRect().left)
+    // The button owns the cut label's tooltip, so the label takes no tab stop of its own.
+    await expectCutText(button, 'e2e-tests-with-the-real-server-and-a-long-job-name', button)
+  },
+}
+export const RowPressLongLabelDark: StoryObj<typeof meta> = { ...rowPressLongMeta, globals: { mode: 'dark' } }
+export const RowPressLongLabelLight: StoryObj<typeof meta> = { ...rowPressLongMeta, globals: { mode: 'light' } }

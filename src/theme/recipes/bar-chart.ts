@@ -95,7 +95,7 @@ export const horizontalBarChart = defineSlotRecipe({
     button: {
       display: 'flex',
       minW: '0',
-      maxW: 'full',
+      maxW: '100%',
       textStyle: 'small',
       color: 'fg.default',
       textAlign: 'start',

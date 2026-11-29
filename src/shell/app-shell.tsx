@@ -479,14 +479,17 @@ function useVisualViewportFit(diagnostic: RefObject<((diagnostic: AppShellDiagno
               if (was !== undefined && Math.abs(was - height) > 0.5) changed = true
             }
             const move = moving
-            if (changed && move !== undefined) glide(move.target, move.start, from, shownAt(performance.now()))
+            if (changed && move !== undefined) {
+              const now = performance.now()
+              glide(move.target, move.start, from, shownAt(now), now)
+            }
           })
     // The dock moves to `target` on the keyboard's curve, which started at `start` from the inset `fromInset` (the
     // start can be in the past: a frame shows the dock where the keyboard is then). `drawnInset` is where the dock is
-    // drawn now.
-    const glide = (target: number, start: number, fromInset: number, drawnInset: number) => {
-      // The time this move holds its start's place until (`begun`, below), sent to the page as the event's `at`.
-      const now = performance.now()
+    // drawn at `now`, the time the caller read it: every read of the move is at that time, so a main thread held between
+    // the caller's read and this one cannot set the drawn places a frame's time ahead of the drawn inset (NCC-190).
+    const glide = (target: number, start: number, fromInset: number, drawnInset: number, now: number) => {
+      // `now` is also the time this move holds its start's place until (`begun`, below), sent to the page as the event's `at`.
       const look = drawn(now)
       const parts = dockedParts()
       const footersNow = parts.footers.map((el) => ({ el, bottom: look.footerBottom(el) }))
@@ -825,7 +828,7 @@ function useVisualViewportFit(diagnostic: RefObject<((diagnostic: AppShellDiagno
       const unseen = moving !== undefined && firstFrame
       if (moving !== undefined && done < 1 && ahead && (elapsed < keepEndUntil || small || unseen)) {
         if (!unseen) from = (shown - inset * done) / (1 - done)
-        glide(inset, start, from, shown)
+        glide(inset, start, from, shown, now)
         return
       }
       const wasMoving = moving !== undefined
@@ -841,7 +844,7 @@ function useVisualViewportFit(diagnostic: RefObject<((diagnostic: AppShellDiagno
         firstFrame = true
         timeFrames()
       }
-      glide(inset, start, from, place)
+      glide(inset, start, from, place, now)
     }
     // The keyboards measured last, per orientation, and the opening of one: from a field's focus until the keyboard's
     // measure settles, the dock rises with the keyboard's first report, to the reported inset, or to the expected one

@@ -357,6 +357,9 @@ const phoneActionPlay: Story['play'] = async ({ canvasElement, args }) => {
   await real.click(prItem, { position: { x: box(pr).x - box(prItem).x + box(pr).width / 2, y: box(pr).y - box(prItem).y + box(pr).height / 2 } })
   await expect(openPr).toHaveBeenCalledWith('#535')
   await expect(args.onRowSelect).toHaveBeenCalledTimes(1)
+  // The real pointer stays where it is for the next story file in this browser; rest it on the frame's corner, so it
+  // is not over a control there (tooltip.stories.tsx opened its Copy tooltip under it).
+  await real.hover(canvasElement, { position: { x: 0, y: 0 } })
 }
 
 /** The QA cards (M06): the action at each card's end, a PR link in the detail and the comment count. */

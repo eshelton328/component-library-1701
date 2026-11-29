@@ -29,31 +29,5 @@ Small font size times 8/7 and Large times (8/7)², rounded to a whole px
 the Small ratio, raised by 4 until the ratio is at least 1.2 (1.4 for
 body, bodyLg, bodySm and code).
 
-| Style | Small | Default | Large |
-|---|---|---|---|
-| heading | 28/40 | 32/44 | 37/52 |
-| headingSm | 26/36 | 30/40 | 34/48 |
-| title | 20/28 | 23/32 | 26/36 |
-| subtitle | 17/24 | 19/28 | 22/32 |
-| paneTitle | 15/20 | 17/24 | 20/28 |
-| label | 14/20 | 16/24 | 18/24 |
-| labelLg | 16/24 | 18/28 | 21/32 |
-| labelSm | 13/16 | 15/20 | 17/24 |
-| labelSmStrong | 13/16 | 15/20 | 17/24 |
-| labelXs | 12/16 | 14/20 | 16/20 |
-| labelXsStrong | 12/16 | 14/20 | 16/20 |
-| body | 14/20 | 16/24 | 18/28 |
-| pageCount | 16/20 | 18/24 | 21/28 |
-| bodyLg | 15/24 | 17/28 | 20/32 |
-| bodySm | 13/20 | 15/24 | 17/28 |
-| small | 12/16 | 14/20 | 16/20 |
-| smallXs | 11/16 | 13/20 | 14/20 |
-| mono | 12/16 | 14/20 | 16/20 |
-| monoCaps | 12/16 | 14/20 | 16/20 |
-| monoSm | 11/16 | 13/20 | 14/20 |
-| code | 14/20 | 16/24 | 18/28 |
-| eyebrow | 11/16 | 13/20 | 14/20 |
-| navLabel | 10/12 | 11/16 | 13/16 |
-| railLabel | 9/12 | 10/12 | 12/16 |
-| badge | 10/12 | 11/16 | 13/16 |
-| pill | 11/16 | 13/20 | 14/20 |
+The values are in the `text`, `default` and `large` groups of each theme
+in `../themes/`.

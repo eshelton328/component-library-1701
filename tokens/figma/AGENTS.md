@@ -17,7 +17,7 @@ the brain's `figma-token-sync` skill runs the sync.
 - `templates.ts` holds the Figma scripts as strings; write them without
   backticks. A change to how a value is written in Figma needs the same
   change in `fingerprint.js` and in `expectedHashes` (`lib.ts`).
-- Figma facts from the first sync (2026-11-15): an opacity variable is a
+- Figma facts: an opacity variable is a
   percent, an empty `scopes` list does not hide a variable from
   publishing (set `hiddenFromPublishing`), and a description is stored
   HTML-escaped.

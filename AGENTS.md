@@ -91,9 +91,7 @@ declares the first stable contract.
   repository and pnpm refuses to run. The guard hook blocks the link.
 - After a rebase that adds a story import, delete `node_modules/.vite`
   and `node_modules/.cache/storybook` before a local verify: an old Vite
-  cache finds the import in the middle of the run, reloads and loads two
-  React copies (overlay-layers Hydrate, "Invalid hook call"). CI starts
-  with no cache.
+  cache reloads mid-run and loads two React copies.
 - Worktrees can run `pnpm verify` at the same time; the story tests pick
   a free port. `pnpm storybook` uses port 6006.
 

@@ -55,22 +55,18 @@ show it under Layout, Navigation or Overlays (d-065, d-066).
   (`movesInOrder`).
 - A move writes no root attribute beyond the cover in `style` and
   `data-keyboard-end`; data for a test or a trace goes in the dock
-  event's `detail`. A root attribute written in each move cost frames on
-  an iPhone close (motion gate 338, `QuietRoot`).
-- Known gap: during a move a body keeps its larger layout, so its lines
-  can paint under the drawn footer, between it and the keyboard (R44,
-  iPad). It is not clipped: a `clip-path` animation repaints the body in
-  each frame on iOS, and a clip by transforms around the body cost more
-  frames over 20 ms on an iPhone close in the Simulator trace than no
-  clip (R44 gate, 2026-11-23).
+  event's `detail` (`QuietRoot`).
+- During a move a body keeps its larger layout, so its lines can paint
+  under the drawn footer (R44). Do not clip the body: a `clip-path`
+  animation repaints it in each frame on iOS, and a clip by transforms
+  costs more frames over 20 ms on an iPhone close than no clip.
 - A move animates a body's children that show at some shift of it, 0
   included (a child left out is drawn at its layout place), and a child
   that a scroll brings into view or a page adds during the move (R44,
   `DockEntries`).
 - Every part of a move replaces its transform (`composite: 'replace'`),
   with a body child's or glide element's own transform first in each
-  keyframe: WebKit runs an `add` animation on the main thread, so the
-  thread stood still for frames of an open while the composer rose (R44,
+  keyframe: WebKit runs an `add` animation on the main thread (R44,
   `DockCompositorChildren`, `KeepsTransform`). A part that runs a
   transform animation of its own keeps `add`, so that animation goes on.
 - A layer over the page that docks itself (`data-keyboard-dock`: a

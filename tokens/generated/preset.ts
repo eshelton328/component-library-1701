@@ -281,6 +281,10 @@ export default definePreset({
             "sm": {
               "value": "64px",
               "description": "Width of the framed preview at the start of a desktop artifact row, 64 × 40 (Artifacts D2 403:194). Use it through Thumbnail size sm; not for a card's preview, which fills the card, or for the nav rail, which takes shell.rail."
+            },
+            "xs": {
+              "value": "56px",
+              "description": "Width and height of a project's square picture on a project's page on an iPad in portrait and on the phone, 56 × 56 (Projects T01 179:31, M01 180:31). Use it for that picture's box; not for an artifact preview, which takes Thumbnail size sm, md or lg, or for the desktop and iPad landscape picture, which takes thumbnail.sm."
             }
           }
         },

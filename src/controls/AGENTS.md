@@ -41,7 +41,7 @@ components (d-066).
   `keyboardDock` (it docks on the keyboard and fixes no page body) and
   `closeOn`, so a focus, the keyboard or a press on the page never closes
   it (R71, `CloseOnExplicit`, `SheetKeyboardDock` in the shell). Without
-  `closeOn` a press or a focus outside closes a sheet, as before.
+  `closeOn` a press or a focus outside closes a sheet.
 - A play that clicks outside an overlay right after an overlay opened
   or closed first awaits `layerSettled()` (`layer.testing.ts`): Ark
   ignores outside clicks until its layers settle (popover Behaviour).

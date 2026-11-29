@@ -26,8 +26,8 @@ written with `defineRecipe` or `defineSlotRecipe` and listed in
 - Write a focus ring under `[focusRing]` from `focus.ts`, never
   `_focusVisible`, with `outline: 'none'` on the same slot (R16). Keep the
   one definition here; `../../index.ts` re-exports it.
-- A box that scrolls its own content spreads one style from
-  `scroll-area.ts` beside its overflow (the owner, 2026-11-18: only these
-  boxes scroll): `scrollArea` for a pane, `scrollAreaX` sideways inside a
-  page, `scrollAreaNested` vertically inside a page. Never copy their
-  properties; the box's story calls `expectScrollAreas`.
+- Only these boxes scroll: a box that scrolls its own content spreads
+  one style from `scroll-area.ts` beside its overflow: `scrollArea` for
+  a pane, `scrollAreaX` sideways inside a page, `scrollAreaNested`
+  vertically inside a page. Never copy their properties; the box's story
+  calls `expectScrollAreas`.

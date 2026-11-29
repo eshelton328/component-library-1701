@@ -24,7 +24,7 @@ under their purpose group, never under "Parts" (d-065).
   and caret as the caller expands it from `onFocusChange(true)`.
   Attachments keep it expanded (`CollapsedPhone` and
   `CollapsedExpandOnFocusPhone` stories, screen review R31).
-- Loading (the loading standard, 2026-11-23): `Skeleton` draws a line,
+- Loading: `Skeleton` draws a line,
   block or circle; a line takes the text style it sits in, so it has the
   height of the text that replaces it. `ListRow`, `Card` and
   `GroupHeader` take `loading`; the presets in `skeleton-rows.tsx` are
@@ -36,22 +36,19 @@ under their purpose group, never under "Parts" (d-065).
   `Skeleton` writes to `--skeleton-x` when its shimmer starts (also
   when a hidden bar is shown), on a window resize and when a box that
   holds it resizes; every shimmer starts at time 0 of the document
-  timeline. Nothing runs per frame. A part that draws its own placeholder uses `Skeleton`,
-  never the recipe alone, or its band is out of step (`SharedBand`
-  stories).
+  timeline. Nothing runs per frame. A part that draws its own placeholder
+  uses `Skeleton`, never the recipe alone, or its band is out of step
+  (`SharedBand` stories).
 - `Message from="peer"` is a message that another chat sent (the-bridge
-  R55; the owner asked for "a yellow background or text to show that it's not
-  from me"): no bubble, an amber start bar and "From <name>" with the chat
-  icon. It uses `status.needsYou.fg` because the library has one amber
-  today, for "not from you" and "needs you", and that token's contrast
-  entries already cover it. A later peer token changes only the `peer`
+  R55): no bubble, an amber start bar and "From <name>" with the chat
+  icon. It uses `status.needsYou.fg`, the library's one amber, whose
+  contrast entries cover it. A later peer token changes only the `peer`
   variant in `theme/recipes/message.ts` (`PeerDark` and `PeerLight`
   stories check the bar, the label and the contrast).
 - `Callout` is GitHub's Markdown alert (`> [!NOTE]`): five tones, each
-  with its own `callout.<tone>.fg` and `.border` tokens (the owner,
-  2026-11-25: they "should be able to change with a change in theme"),
-  today with the values of the status token of the same hue. It has no
-  fill, so its text stays on the surface that contrast.json checks.
+  with its own `callout.<tone>.fg` and `.border` tokens, so a theme can
+  change them. It has no fill, so its text stays on the surface that
+  contrast.json checks.
 - `DiagramFrame` holds a diagram drawn from text, such as a Mermaid
   block: the caller draws the diagram (as an `img`) and runs the engine;
   the frame shows a skeleton, the diagram or the reason and source, and
@@ -83,28 +80,24 @@ under their purpose group, never under "Parts" (d-065).
   never an inline style. MarkdownView styles the other GFM elements
   (`del`, task list items); it draws no table itself.
 - `MarkdownCodeBlock` is a fenced code block for a react-markdown `pre`
-  override inside a MarkdownView: the language and `onCopy`'s button in
-  its head, one line each with sideways scroll, CodeLines' `segments`, a
-  diff's line tints, and a fold after `fold` lines (default 20). It
-  parses no code and copies nothing itself; MarkdownView's own `pre`
-  style skips its body (`markdown-code-block.stories.tsx`).
+  override inside a MarkdownView. It parses no code and copies nothing
+  itself (`onCopy` reports the press); MarkdownView's own `pre` style
+  skips its body (`markdown-code-block.stories.tsx`).
 - `Pager` is controlled: it shows `page` (from 1) and reports Previous,
   Next and the Rows picker through `onPageChange` and
   `onPageSizeChange`; the caller sets the page after a size change. The
   page picks `size` (`desktop`, `tablet`, `phone`), never a window
   measure; `phone` draws no Rows picker.
-- `DataTableToolbar` is the row over a data table or a page's list: the
-  search, the filter chips with counts and an `end` slot for the page's
-  own controls (Sort and Filter menus, a view switch, a legend). It
-  filters nothing; the page holds the query and the picked chips and
-  counts each chip. `layout` comes from the page: `desktop` keeps one row
+- `DataTableToolbar` is the row over a data table or a page's list, with
+  an `end` slot for the page's own controls. It filters nothing; the
+  page holds the query and the picked chips and counts each chip.
+  `layout` comes from the page: `desktop` keeps one row
   with the 320 px search (`shell.searchField`); `tablet` and `phone` give
   the search the row and put the chips on a row of their own
   (`data-table-toolbar.stories.tsx`).
-- `DataTable` is a table of records in a `Panel variant="section"`: heads
-  with sort marks (`aria-sort`; a press reports the next sort), the rows
-  the caller passes, a status line that is always in the DOM, skeleton
-  rows while loading, and the Pager. It filters, sorts and pages nothing.
+- `DataTable` is a table of records in a `Panel variant="section"`. It
+  filters, sorts and pages nothing: a press on a head reports the next
+  sort, and its status line is always in the DOM.
   The first cell opens the row (a link with `rowHref`, else a button with
   `onRowSelect`), and its cover takes a press anywhere on the row. A
   `rowAction` sits over that cover and is never inside the link; it takes

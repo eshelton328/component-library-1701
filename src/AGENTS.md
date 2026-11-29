@@ -32,10 +32,10 @@ you add a file. `theme/` is not a tier.
   `TextSizes` story calls `expectGrown` with the slots that grow.
 - Chrome keeps the Small type at every text size (d-131): the tab bar,
   the nav rail, the page header's actions, the pane header, the workspace
-  tabs and hint bar, and the map canvas set `data-text-fixed` on their root, which sets
-  the type tokens back (`_textFixed` in the token build). Its
-  `FixedTextSizes` story uses `fixedTypePlay`. Text there that sets no
-  text style of its own inherits the page's size; give it one.
+  tabs and hint bar, and the map canvas set `data-text-fixed` on their
+  root, which sets the type tokens back (`_textFixed` in the token build).
+  Its `FixedTextSizes` story uses `fixedTypePlay`. Text there that sets
+  no text style of its own inherits the page's size; give it one.
 - `fg.subtle` only on the surfaces its description names; on
   `surface.raised` or `surface.selected`, use `fg.muted`.
 
@@ -51,18 +51,18 @@ you add a file. `theme/` is not a tier.
   it back before each story test, also after a timeout.
 - Write a story's `tags` as a literal on its own object: Storybook reads
   tags without running the file, so a spread or a helper loses `!dev`
-  (`pnpm check:story-tags`, review of #296).
+  (`pnpm check:story-tags`).
 - A part whose text must not be cut at the Default and Large text sizes
   (d-122) has a `<Name>TextSizes` Dark and Light pair that renders it at
   Small and checks Small is as before, then at the larger sizes with
   `atTextSize` and `textSpills` (`controls/text-size.testing.ts`);
   `brokenWords` for text that wraps (no word broken inside), and
-  `shortFields` for a field (its line fits its height). The
-  larger sizes change a recipe only under `_textDefault` and
-  `_textLarge`, so Small stays the Figma frames' size.
+  `shortFields` for a field (its line fits its height). The larger sizes
+  change a recipe only under `_textDefault` and `_textLarge`, so Small
+  stays the Figma frames' size.
 - A play that moves a fake `visualViewport` takes it from `viewportPlay`,
-  never from the global, so a play that timed out cannot move the next
-  story's viewport (Keyboard Light, `expected 1654 to be 810`).
+  never from the global, so a timed-out play cannot move the next story's
+  viewport.
 
 ## Folders
 

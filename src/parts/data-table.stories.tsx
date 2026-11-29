@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { css } from '../../styled-system/css'
 import { Button } from '../controls/button'
 import { expectScrollAreas } from '../controls/scroll-area.testing'
@@ -59,11 +59,11 @@ const card = (i: Idea): DataTableCard => ({
   ),
   foot: i.pr === undefined ? undefined : <MetaLine leading={<ChatIcon />} items={['2']} />,
 })
-// A title longer than 3 lines of a phone card.
+// A title and a purpose longer than 3 lines of a phone card.
 const long: Idea = {
   id: 'long',
   title: 'Type safety, error handling and observability across the-bridge, its server, its data sources and the component library, one area at a time, with an audit and a test for each area',
-  purpose: 'One recommendation per area for the-bridge and the library.',
+  purpose: 'One recommendation per area for the-bridge and the library, with a read-only audit of each and a test for every type guard that the audit names.',
   tags: 'area/toolkit',
   kind: 'Proposal',
   state: 'needsYou',
@@ -308,6 +308,11 @@ const phonePlay: Story['play'] = async ({ canvasElement }) => {
   // The real clicks of an earlier story leave Chromium's input on the pointer, so a real key press makes the focus a keyboard focus.
   if ('__vitest_browser__' in globalThis) await (await import('vitest/browser')).userEvent.keyboard('{Shift}')
   await expectCutText(slot(last, 'cardTitle'), long.title, last, within(last).getByRole('link'))
+  // The long purpose wraps in full, so a hover on the card opens one tooltip, the title's, and no second one over it.
+  await expect(slot(last, 'cardDetail').querySelector('.truncated-text')).toBeNull()
+  await userEvent.hover(last)
+  await waitFor(() => expect(within(document.body).queryAllByRole('tooltip')).toHaveLength(1))
+  await userEvent.unhover(last)
 }
 
 /** The Ideas cards (M08): a link for each card, the title, the purpose, the state, kind and date, and a chevron. */
@@ -375,13 +380,13 @@ const phoneTextSizesPlay: Story['play'] = async ({ canvasElement }) => {
   if (last === undefined) throw new Error('no cards')
   for (const size of textSizes) {
     await atTextSize(size, async () => {
-      // Default and Large show the long title and purpose whole (d-131); at Small they are cut, as PhoneDark checks.
-      if (size !== 'small') await expectGrown(last, ['.data-table__cardTitle', '.data-table__cardDetail'])
+      // Default and Large show the long title whole (d-131); at Small it is cut, as PhoneDark checks.
+      if (size !== 'small') await expectGrown(last, ['.data-table__cardTitle'])
       await expect({ size, spills: cards.flatMap(textSpills) }).toEqual({ size, spills: [] })
     })
   }
 }
 
-/** The phone cards at Small, Default and Large (d-122): no text is cut, and the long title and purpose grow. */
+/** The phone cards at Small, Default and Large (d-122): no text spills, and the long title grows. */
 export const DataTablePhoneTextSizesDark: Story = { args: { layout: 'phone', rows: [...ideas, long] }, play: phoneTextSizesPlay, globals: { mode: 'dark', textSize: 'small' } }
 export const DataTablePhoneTextSizesLight: Story = { args: { layout: 'phone', rows: [...ideas, long] }, play: phoneTextSizesPlay, globals: { mode: 'light', textSize: 'small' } }

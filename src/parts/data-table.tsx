@@ -50,7 +50,7 @@ export type DataTableColumn<Row> = {
 
 /** A row as a phone card (Ideas M08 265:131, QA M06 259:144): the title, then each line that is given. */
 export type DataTableCard = {
-  /** On up to 3 lines (Medium 14/20), and in full in a tooltip when cut. */
+  /** On up to 3 lines (Medium 14/20), and in full in a tooltip when cut. The other lines wrap in full. */
   title: string
   /** The line under the title (mono 12/16, fg.muted), such as the purpose or the repository and PR. */
   detail?: ReactNode
@@ -246,17 +246,8 @@ function PhoneCard({ name, card, first, opener, end }: PhoneCardProps) {
               {card.title}
             </TruncatedText>
           </CardTitle>
-          {card.detail === undefined ? null : (
-            <CardDetail>
-              {typeof card.detail === 'string' ? (
-                <TruncatedText lines={3} grow owner={owner}>
-                  {card.detail}
-                </TruncatedText>
-              ) : (
-                card.detail
-              )}
-            </CardDetail>
-          )}
+          {/* The detail wraps in full, as in M08 265:138, so the title's is the card's one tooltip. */}
+          {card.detail === undefined ? null : <CardDetail>{card.detail}</CardDetail>}
           {card.meta === undefined ? null : <CardLine>{card.meta}</CardLine>}
           {card.foot === undefined ? null : <CardLine>{card.foot}</CardLine>}
         </OpenContent>

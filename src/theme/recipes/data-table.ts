@@ -16,11 +16,24 @@ import { scrollAreaX } from './scroll-area'
 // - The row action cell is rowAction wide (92) with a pointer and
 //   rowActionTouch (108) on a tablet or phone (QA D06 256:222, T06b 257:171).
 // A table wider than its panel scrolls sideways in the frame.
+// - phone: each row is a card in the panel with no frame (Ideas M08
+//   265:131, QA M06 259:144): 10 by 4, radius lg, its end item 10 after the
+//   text and centred; title Medium 14/20 (label) fg.default on up to 3
+//   lines, detail 4 under it in mono fg.muted, each further line 6 under,
+//   its items 8 apart; the chevron is 24.
+// A row or card that opens: a pointer and the hover fill, and the keyboard focus of its link or button rings it,
+// under the same condition as `focusRing`.
+const opensRow = {
+  position: 'relative',
+  '&:has(.data-table__open)': { cursor: 'pointer', _hover: { bg: 'surface.selected' } },
+  '&:has(.data-table__open:is(:focus-visible, [data-focus-visible]):not([data-focus-quiet]))': { outlineWidth: 'strong', outlineStyle: 'solid', outlineColor: 'border.focus' },
+} as const
+
 export const dataTable = defineSlotRecipe({
   className: 'data-table',
   jsx: ['DataTable', 'DataTableTitle'],
   staticCss: ['*'],
-  slots: ['root', 'frame', 'table', 'headCell', 'sort', 'row', 'cell', 'content', 'open', 'action', 'status', 'title', 'detail', 'hidden'],
+  slots: ['root', 'frame', 'table', 'headCell', 'sort', 'row', 'cell', 'content', 'open', 'action', 'status', 'title', 'detail', 'hidden', 'list', 'card', 'cardTitle', 'cardDetail', 'cardLine', 'chevron'],
   base: {
     root: { display: 'flex', flexDirection: 'column', gap: '12', minW: '0' },
     frame: {
@@ -68,12 +81,8 @@ export const dataTable = defineSlotRecipe({
       '&[data-dir=asc] svg': { transform: 'scaleY(-1)' },
     },
     row: {
-      position: 'relative',
+      ...opensRow,
       '&:not(:last-child)': { borderBottomWidth: 'default', borderBottomStyle: 'solid', borderBottomColor: 'border.default' },
-      '&:has(.data-table__open)': { cursor: 'pointer', _hover: { bg: 'surface.selected' } },
-      // The keyboard focus of the row's link or button rings the whole row.
-      // The same condition as `focusRing`, on the row's link or button.
-      '&:has(.data-table__open:is(:focus-visible, [data-focus-visible]):not([data-focus-quiet]))': { outlineWidth: 'strong', outlineStyle: 'solid', outlineColor: 'border.focus' },
     },
     cell: {
       py: '8',
@@ -113,12 +122,23 @@ export const dataTable = defineSlotRecipe({
     title: { display: 'block', textStyle: 'bodySm', color: 'fg.default' },
     detail: { display: 'block', mt: '2', textStyle: 'small', color: 'fg.muted' },
     hidden: { srOnly: true },
+    list: { display: 'flex', flexDirection: 'column', m: '0', p: '0', listStyle: 'none' },
+    card: { ...opensRow, display: 'flex', alignItems: 'center', gap: '10', py: '10', px: '4', borderRadius: 'lg' },
+    cardTitle: { display: 'block', textStyle: 'label', color: 'fg.default' },
+    cardDetail: { display: 'block', mt: '4', textStyle: 'mono', color: 'fg.muted' },
+    cardLine: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8', mt: '6', textStyle: 'mono', color: 'fg.muted' },
+    chevron: { display: 'flex', flexShrink: '0', color: 'fg.muted', pointerEvents: 'none' },
   },
   variants: {
     layout: {
       desktop: { action: { '& > *': { w: 'shell.rowAction' } } },
       tablet: { action: { '& > *': { w: 'shell.rowActionTouch' } } },
-      phone: { action: { '& > *': { w: 'shell.rowActionTouch' } } },
+      phone: {
+        frame: { borderWidth: '0', overflowX: 'visible' },
+        content: { flex: '1', minW: '0' },
+        action: { flexShrink: '0', p: '0', '& > *': { w: 'shell.rowActionTouch' } },
+        status: { '&:not(:empty)': { px: '4' } },
+      },
     },
   },
   defaultVariants: { layout: 'desktop' },

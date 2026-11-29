@@ -102,5 +102,7 @@ under their purpose group, never under "Parts" (d-065).
   `onRowSelect`), and its cover takes a press anywhere on the row. A
   `rowAction` sits over that cover and is never inside the link; it takes
   `shell.rowAction` (92) or `shell.rowActionTouch` (108). A column with
-  `tablet: 'hide'` is left out on a tablet or phone
+  `tablet: 'hide'` is left out on a tablet or phone. On a phone each
+  row is a card in a list, from `card` (title, detail, meta, foot), with
+  the same opener and the row action or a chevron at its end
   (`data-table.stories.tsx`).

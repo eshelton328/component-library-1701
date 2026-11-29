@@ -1,16 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { css } from '../../styled-system/css'
 import { Button } from '../controls/button'
 import { expectScrollAreas } from '../controls/scroll-area.testing'
-import { atTextSize, textSizes, textSpills } from '../controls/text-size.testing'
-import { DataTable, type DataTableColumn, type DataTableProps, DataTableTitle } from './data-table'
+import { atTextSize, expectGrown, textSizes, textSpills } from '../controls/text-size.testing'
+import { expectCutText } from '../controls/tooltip.testing'
+import { ChatIcon } from '../foundations/icons'
+import { type DataTableCard, DataTable, type DataTableColumn, type DataTableProps, DataTableTitle } from './data-table'
+import { MetaLine } from './meta-line'
 import { StatusPill } from './status-pill'
 
 const frames = {
   desktop: css({ bg: 'bg.canvas', p: '24' }),
   tablet: css({ bg: 'bg.canvas', p: '16', w: 'shell.dialogWide' }),
-  phone: css({ bg: 'bg.canvas', p: '16', w: 'shell.dialogWide' }),
+  phone: css({ bg: 'bg.canvas', p: '16', w: 'shell.pickerMax' }),
 }
 
 // A link in the first cell, as a QA row's PR (D06): it must not be inside the row's link or button.
@@ -44,9 +47,32 @@ const columns: DataTableColumn<Idea>[] = [
   { id: 'updated', header: 'Updated', align: 'end', sortable: true, sortFirst: 'desc', cell: (i) => i.updated },
 ]
 
-type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'> & { onAction: (id: string) => void; rows?: Idea[] | undefined }
+// The phone card (M08 265:131, M06 259:144): the title, the purpose or the repository and PR, the state, kind and date, and the comments.
+const card = (i: Idea): DataTableCard => ({
+  title: i.title,
+  detail: i.pr === undefined ? i.purpose : <MetaLine items={['the-bridge', <PrLink key="pr" pr={i.pr} />]} />,
+  meta: (
+    <>
+      <StatusPill label={i.state === 'open' ? 'Open' : 'Needs you'} tone={i.state === 'open' ? 'idle' : 'needsYou'} dot />
+      <MetaLine items={[i.kind, i.updated]} />
+    </>
+  ),
+  foot: i.pr === undefined ? undefined : <MetaLine leading={<ChatIcon />} items={['2']} />,
+})
+// A title and a purpose longer than 3 lines of a phone card.
+const long: Idea = {
+  id: 'long',
+  title: 'Type safety, error handling and observability across the-bridge, its server, its data sources and the component library, one area at a time, with an audit and a test for each area',
+  purpose: 'One recommendation per area for the-bridge and the library, with a read-only audit of each and a test for every type guard that the audit names.',
+  tags: 'area/toolkit',
+  kind: 'Proposal',
+  state: 'needsYou',
+  updated: '19 Nov',
+}
 
-function Table({ onAction, layout = 'desktop', rows = ideas, ...props }: Args) {
+type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'> & { onAction: (id: string) => void; rows?: Idea[] | undefined; noAction?: boolean | undefined; noOpen?: boolean | undefined }
+
+function Table({ onAction, layout = 'desktop', rows = ideas, noAction = false, noOpen = false, onRowSelect, ...props }: Args) {
   return (
     <div className={frames[layout]}>
       <DataTable
@@ -56,8 +82,10 @@ function Table({ onAction, layout = 'desktop', rows = ideas, ...props }: Args) {
         rows={rows}
         rowKey={(i) => i.id}
         columns={columns}
+        onRowSelect={noOpen ? undefined : onRowSelect}
+        card={card}
         actionLabel="Actions"
-        rowAction={(i) => (
+        rowAction={noAction ? undefined : (i) => (
           <Button
             size={layout === 'desktop' ? 'sm' : 'lg'}
             onClick={() => {
@@ -243,3 +271,125 @@ const textSizesPlay: Story['play'] = async ({ canvasElement }) => {
 /** The table at Small, Default and Large (d-122): no head, cell or pager text is cut. */
 export const DataTableTextSizesDark: Story = { play: textSizesPlay, globals: { mode: 'dark', textSize: 'small' } }
 export const DataTableTextSizesLight: Story = { play: textSizesPlay, globals: { mode: 'light', textSize: 'small' } }
+
+const at = (el: Element) => document.elementFromPoint(box(el).x + box(el).width / 2, box(el).y + box(el).height / 2)
+const slot = (el: Element, name: string) => {
+  const found = el.querySelector(`.data-table__${name}`)
+  if (found === null) throw new Error(`no ${name}`)
+  return found
+}
+
+const phonePlay: Story['play'] = async ({ canvasElement }) => {
+  const canvas = within(canvasElement)
+  // On a phone each row is a card in a list, with no table, no frame line and no tab stop on the frame.
+  await expect(canvas.queryByRole('table')).toBeNull()
+  const frame = slot(canvasElement, 'frame')
+  await expect([getComputedStyle(frame).borderTopWidth, frame.hasAttribute('tabindex')]).toEqual(['0px', false])
+  const list = canvas.getByRole('list', { name: 'Ideas' })
+  // Safari reads a list with no markers as a list only with the explicit role.
+  await expect(list).toHaveAttribute('role', 'list')
+  const cards = within(list).getAllByRole('listitem')
+  const [first, , , last] = cards
+  if (first === undefined || last === undefined) throw new Error('no cards')
+  await expect(cards).toHaveLength(4)
+  // M08 265:131 and 265:149: 10 by 4, radius lg, the chevron 24 wide, 10 after the text and centred on the card.
+  const style = getComputedStyle(first)
+  await expect([style.paddingTop, style.paddingLeft, style.borderTopLeftRadius, style.columnGap]).toEqual(['10px', '4px', '10px', '10px'])
+  const chevron = slot(first, 'chevron')
+  await expect(box(chevron).width).toBe(24)
+  await expect(Math.abs(box(chevron).y + box(chevron).height / 2 - (box(first).y + box(first).height / 2))).toBeLessThan(1)
+  // The card is one link, named by its title, whose cover takes a tap on its other lines.
+  const link = canvas.getByRole('link', { name: 'Projects page' })
+  await expect(link).toHaveAttribute('href', '#idea-projects')
+  await expect(at(slot(first, 'cardDetail'))).toBe(link)
+  await expect(at(slot(first, 'cardLine'))).toBe(link)
+  await expect(canvasElement.querySelector('li :is(a, button) :is(a, button)')).toBeNull()
+  // A long title ends on its third line, and the card's hover or its link's focus shows it whole.
+  // The real clicks of an earlier story leave Chromium's input on the pointer, so a real key press makes the focus a keyboard focus.
+  if ('__vitest_browser__' in globalThis) await (await import('vitest/browser')).userEvent.keyboard('{Shift}')
+  await expectCutText(slot(last, 'cardTitle'), long.title, last, within(last).getByRole('link'))
+  // The long purpose wraps in full, so a hover on the card opens one tooltip, the title's, and no second one over it.
+  await expect(slot(last, 'cardDetail').querySelector('.truncated-text')).toBeNull()
+  await userEvent.hover(last)
+  await waitFor(() => expect(within(document.body).queryAllByRole('tooltip')).toHaveLength(1))
+  await userEvent.unhover(last)
+}
+
+/** The Ideas cards (M08): a link for each card, the title, the purpose, the state, kind and date, and a chevron. */
+export const PhoneDark: Story = { args: { layout: 'phone', noAction: true, rows: [...ideas, long], rowHref: (i: Idea) => `#idea-${i.id}` }, play: phonePlay, globals: { mode: 'dark' } }
+export const PhoneLight: Story = { args: { layout: 'phone', noAction: true, rows: [...ideas, long], rowHref: (i: Idea) => `#idea-${i.id}` }, play: phonePlay, globals: { mode: 'light' } }
+
+const phoneStaticPlay: Story['play'] = async ({ canvasElement }) => {
+  // A card that does not open has no control, so its cut title is a tab stop of its own that shows the whole title.
+  await expect([canvasElement.querySelector('.data-table__open'), canvasElement.querySelector('.data-table__chevron')]).toEqual([null, null])
+  const last = [...canvasElement.querySelectorAll('.data-table__card')].at(-1)
+  if (last === undefined) throw new Error('no cards')
+  if ('__vitest_browser__' in globalThis) await (await import('vitest/browser')).userEvent.keyboard('{Shift}')
+  await expectCutText(slot(last, 'cardTitle'), long.title)
+}
+
+/** Cards that do not open (no `rowHref` or `onRowSelect`): no chevron, and a cut title takes the keyboard focus itself. */
+export const PhoneStaticDark: Story = { args: { layout: 'phone', noAction: true, noOpen: true, rows: [...ideas, long] }, play: phoneStaticPlay, globals: { mode: 'dark' } }
+export const PhoneStaticLight: Story = { args: { layout: 'phone', noAction: true, noOpen: true, rows: [...ideas, long] }, play: phoneStaticPlay, globals: { mode: 'light' } }
+
+const phoneActionPlay: Story['play'] = async ({ canvasElement, args }) => {
+  const canvas = within(canvasElement)
+  const launch = canvas.getAllByRole('button', { name: 'Launch' })[0]
+  const open = canvas.getByRole('button', { name: 'Projects page' })
+  if (launch === undefined) throw new Error('no action')
+  // M06 259:171: the action is 108 wide, outside the card's button, in place of the chevron.
+  await expect(box(launch).width).toBe(108)
+  await expect(open.contains(launch)).toBe(false)
+  await expect(canvasElement.querySelector('.data-table__chevron')).toBeNull()
+  await expect(canvas.getByText('2')).toBeVisible()
+  if (!('__vitest_browser__' in globalThis)) return
+  // The real pointer (Chromium): Launch only launches, a tap beside the text opens the card, the PR link only opens the PR.
+  const real = (await import('vitest/browser')).userEvent
+  await real.click(launch)
+  await expect(args.onAction).toHaveBeenCalledWith('projects')
+  await expect(args.onRowSelect).not.toHaveBeenCalled()
+  const item = launch.closest('li') ?? launch
+  await real.click(item, { position: { x: 2, y: box(item).height / 2 } })
+  await expect(args.onRowSelect).toHaveBeenCalledWith(ideas[0])
+  openPr.mockClear()
+  const pr = canvas.getByRole('link', { name: '#535' })
+  const prItem = pr.closest('li') ?? pr
+  await real.click(prItem, { position: { x: box(pr).x - box(prItem).x + box(pr).width / 2, y: box(pr).y - box(prItem).y + box(pr).height / 2 } })
+  await expect(openPr).toHaveBeenCalledWith('#535')
+  await expect(args.onRowSelect).toHaveBeenCalledTimes(1)
+  // The real pointer stays where it is for the next story file in this browser; rest it on the frame's corner, so it
+  // is not over a control there (tooltip.stories.tsx opened its Copy tooltip under it).
+  await real.hover(canvasElement, { position: { x: 0, y: 0 } })
+}
+
+/** The QA cards (M06): the action at each card's end, a PR link in the detail and the comment count. */
+export const PhoneActionDark: Story = { args: { layout: 'phone' }, play: phoneActionPlay, globals: { mode: 'dark' } }
+export const PhoneActionLight: Story = { args: { layout: 'phone' }, play: phoneActionPlay, globals: { mode: 'light' } }
+
+const phoneLoadingPlay: Story['play'] = async ({ canvasElement }) => {
+  const list = within(canvasElement).getByRole('list', { name: 'Ideas' })
+  await expect(list).toHaveAttribute('aria-busy', 'true')
+  await expect(within(list).getAllByRole('listitem')).toHaveLength(5)
+  await expect(canvasElement.querySelector('.pager__root')).toBeNull()
+}
+
+/** While the rows load on a phone: five cards of skeletons and no pager. */
+export const PhoneLoadingDark: Story = { args: { layout: 'phone', status: 'loading' }, play: phoneLoadingPlay, globals: { mode: 'dark' } }
+export const PhoneLoadingLight: Story = { args: { layout: 'phone', status: 'loading' }, play: phoneLoadingPlay, globals: { mode: 'light' } }
+
+const phoneTextSizesPlay: Story['play'] = async ({ canvasElement }) => {
+  const cards = [...canvasElement.querySelectorAll('.data-table__card')]
+  const last = cards.at(-1)
+  if (last === undefined) throw new Error('no cards')
+  for (const size of textSizes) {
+    await atTextSize(size, async () => {
+      // Default and Large show the long title whole (d-131); at Small it is cut, as PhoneDark checks.
+      if (size !== 'small') await expectGrown(last, ['.data-table__cardTitle'])
+      await expect({ size, spills: cards.flatMap(textSpills) }).toEqual({ size, spills: [] })
+    })
+  }
+}
+
+/** The phone cards at Small, Default and Large (d-122): no text spills, and the long title grows. */
+export const DataTablePhoneTextSizesDark: Story = { args: { layout: 'phone', rows: [...ideas, long] }, play: phoneTextSizesPlay, globals: { mode: 'dark', textSize: 'small' } }
+export const DataTablePhoneTextSizesLight: Story = { args: { layout: 'phone', rows: [...ideas, long] }, play: phoneTextSizesPlay, globals: { mode: 'light', textSize: 'small' } }

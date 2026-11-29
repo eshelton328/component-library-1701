@@ -6,7 +6,7 @@ import { expectScrollAreas } from '../controls/scroll-area.testing'
 import { atTextSize, expectGrown, textSizes, textSpills } from '../controls/text-size.testing'
 import { expectCutText } from '../controls/tooltip.testing'
 import { ChatIcon } from '../foundations/icons'
-import { type DataTableCard, DataTable, type DataTableColumn, type DataTableProps, DataTableTitle } from './data-table'
+import { type DataTableCard, type DataTableShare, DataTable, type DataTableColumn, type DataTableProps, DataTableTitle } from './data-table'
 import { MetaLine } from './meta-line'
 import { StatusPill } from './status-pill'
 
@@ -70,9 +70,15 @@ const long: Idea = {
   updated: '19 Nov',
 }
 
-type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'> & { onAction: (id: string) => void; rows?: Idea[] | undefined; noAction?: boolean | undefined; noOpen?: boolean | undefined }
+// Shares for the Ideas columns in the form of the QA frames: the tablet takes T06's (258:106); the desktop, with five
+// columns where D06 (256:159) has six, takes its own split with D06's action share of 11.
+const shares: Record<string, DataTableShare> = { title: { desktop: 40, tablet: 37 }, tags: { desktop: 17 }, kind: { desktop: 13 }, state: { desktop: 11, tablet: 24 }, updated: { desktop: 8, tablet: 16 } }
+const actionShare: DataTableShare = { desktop: 11, tablet: 23 }
+const shared = columns.map((c) => ({ ...c, share: shares[c.id] }))
 
-function Table({ onAction, layout = 'desktop', rows = ideas, noAction = false, noOpen = false, onRowSelect, ...props }: Args) {
+type Args = Omit<DataTableProps<Idea>, 'rows' | 'rowKey' | 'columns' | 'label'> & { onAction: (id: string) => void; rows?: Idea[] | undefined; noAction?: boolean | undefined; noOpen?: boolean | undefined; withShares?: boolean | undefined }
+
+function Table({ onAction, layout = 'desktop', rows = ideas, noAction = false, noOpen = false, withShares = false, onRowSelect, ...props }: Args) {
   return (
     <div className={frames[layout]}>
       <DataTable
@@ -81,7 +87,8 @@ function Table({ onAction, layout = 'desktop', rows = ideas, noAction = false, n
         layout={layout}
         rows={rows}
         rowKey={(i) => i.id}
-        columns={columns}
+        columns={withShares ? shared : columns}
+        actionShare={withShares ? actionShare : undefined}
         onRowSelect={noOpen ? undefined : onRowSelect}
         card={card}
         actionLabel="Actions"
@@ -393,3 +400,18 @@ const phoneTextSizesPlay: Story['play'] = async ({ canvasElement }) => {
 /** The phone cards at Small, Default and Large (d-122): no text spills, and the long title grows. */
 export const DataTablePhoneTextSizesDark: Story = { args: { layout: 'phone', rows: [...ideas, long] }, play: phoneTextSizesPlay, globals: { mode: 'dark', textSize: 'small' } }
 export const DataTablePhoneTextSizesLight: Story = { args: { layout: 'phone', rows: [...ideas, long] }, play: phoneTextSizesPlay, globals: { mode: 'light', textSize: 'small' } }
+
+const sharesPlay: Story['play'] = async ({ canvasElement, args }) => {
+  // Each head with a share is that part of the table's width (within 1 px for rounding); the action head too.
+  const table = within(canvasElement).getByRole('table')
+  const heads = [...table.querySelectorAll('thead th')]
+  const want = [...(args.layout === 'tablet' ? [37, 24, 16] : [40, 17, 13, 11, 8]), args.layout === 'tablet' ? 23 : 11]
+  const got = heads.map((h) => Math.round((box(h).width / box(table).width) * 100))
+  await expect(got).toEqual(want)
+}
+
+/** Column shares as the QA frames draw them: D06 on a desktop, T06 on a tablet, the action column included. */
+export const SharesDark: Story = { args: { withShares: true }, play: sharesPlay, globals: { mode: 'dark' } }
+export const SharesLight: Story = { args: { withShares: true }, play: sharesPlay, globals: { mode: 'light' } }
+export const TabletSharesDark: Story = { args: { layout: 'tablet', withShares: true }, play: sharesPlay, globals: { mode: 'dark' } }
+export const TabletSharesLight: Story = { args: { layout: 'tablet', withShares: true }, play: sharesPlay, globals: { mode: 'light' } }

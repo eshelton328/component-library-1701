@@ -14,8 +14,8 @@ import { defineSlotRecipe } from '@pandacss/dev'
 // The current number sits in a box as wide as a control: 32 (control.md) on
 // a desktop, 44 (control.xl) where the buttons are 36 with a touch target.
 // The frames set it SemiBold 14/20; no text style is SemiBold 14 (d-050), so
-// it takes `label` (Medium 14/20). The frames give the picker a 120 px box;
-// no size token is 120, so the picker is as wide as its own value.
+// it takes `label` (Medium 14/20). The frames give the picker a 120 px box
+// (shell.pagerRows; QA D06, T06 and T06b).
 export const pager = defineSlotRecipe({
   className: 'pager',
   jsx: ['Pager'],
@@ -28,7 +28,7 @@ export const pager = defineSlotRecipe({
     current: { minW: 'control.md', textAlign: 'center', textStyle: 'label', color: 'fg.default' },
     // "Page 1 of 2" for assistive technology; the box shows only the number.
     pageName: { srOnly: true },
-    rows: { justifySelf: 'end' },
+    rows: { justifySelf: 'end', w: 'shell.pagerRows' },
   },
   variants: {
     // `desktop` (the default): 28 px buttons (D01). `tablet`: 36 px buttons with a

@@ -63,6 +63,8 @@ export const dataTable = defineSlotRecipe({
       borderBottomColor: 'border.default',
       '&[data-align=end]': { textAlign: 'end' },
       '&[data-width=fill]': { w: '100%' },
+      // A share from the caller (QA D06 256:159, T06 258:106); it comes after `fill`, so a share wins.
+      '&[data-share]': { w: 'var(--data-table-share)' },
     },
     sort: {
       display: 'inline-flex',

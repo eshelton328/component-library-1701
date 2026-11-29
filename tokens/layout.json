@@ -134,6 +134,11 @@
       }
     },
     "thumbnail": {
+      "xs": {
+        "$type": "dimension",
+        "$value": { "value": 56, "unit": "px" },
+        "$description": "Width and height of a project's square picture on a project's page on an iPad in portrait and on the phone, 56 × 56 (Projects T01 179:31, M01 180:31). Use it for that picture's box; not for an artifact preview, which takes Thumbnail size sm, md or lg, or for the desktop and iPad landscape picture, which takes thumbnail.sm."
+      },
       "sm": {
         "$type": "dimension",
         "$value": { "value": 64, "unit": "px" },

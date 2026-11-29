@@ -1,8 +1,9 @@
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useId, useRef } from 'react'
 import { createSlotRecipeContext } from '../../styled-system/jsx'
 import { dataTable, type DataTableVariantProps } from '../../styled-system/recipes'
 import type { Scalar } from '../controls/scalar'
-import { SortDescIcon, SortIcon } from '../foundations/icons'
+import { TruncatedText } from '../controls/tooltip'
+import { ChevronRightIcon, SortDescIcon, SortIcon } from '../foundations/icons'
 import { Pager, type PagerProps } from './pager'
 import { Skeleton } from './skeleton'
 
@@ -18,6 +19,13 @@ const OpenContent = withContext('span', 'content')
 const OpenLink = withContext('a', 'open')
 const OpenButton = withContext('button', 'open')
 const ActionCell = withContext('td', 'action')
+const ActionBox = withContext('div', 'action')
+const List = withContext('ul', 'list')
+const CardItem = withContext('li', 'card')
+const CardTitle = withContext('span', 'cardTitle')
+const CardDetail = withContext('span', 'cardDetail')
+const CardLine = withContext('span', 'cardLine')
+const Chevron = withContext('span', 'chevron')
 const Status = withContext('div', 'status')
 const TitleText = withContext('span', 'title')
 const DetailText = withContext('span', 'detail')
@@ -40,6 +48,18 @@ export type DataTableColumn<Row> = {
   tablet?: 'hide' | undefined
 }
 
+/** A row as a phone card (Ideas M08 265:131, QA M06 259:144): the title, then each line that is given. */
+export type DataTableCard = {
+  /** On up to 3 lines (Medium 14/20), and in full in a tooltip when cut. */
+  title: string
+  /** The line under the title (mono 12/16, fg.muted), such as the purpose or the repository and PR. */
+  detail?: ReactNode
+  /** A line of pills and facts, such as the state, the kind and the date. */
+  meta?: ReactNode
+  /** One more line, such as the comment count. */
+  foot?: ReactNode
+}
+
 export type DataTableStatus = 'ready' | 'loading' | 'empty' | 'noMatch' | 'error'
 
 export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
@@ -60,6 +80,8 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
   rowAction?: ((row: Row) => ReactNode) | undefined
   /** The name of the action column's head, read by a screen reader only. */
   actionLabel?: string | undefined
+  /** On a phone each row is a card with these parts, and with its row action or a chevron at its end. Without it, the card shows the first column. */
+  card?: ((row: Row) => DataTableCard) | undefined
   /** The pager under the table, when the status is `ready` and `total` is more than 0. */
   pager?: Omit<PagerProps, 'size'> | undefined
   status?: DataTableStatus | undefined
@@ -77,39 +99,62 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
  * reports. Put it in a `Panel variant="section"`, under a
  * `DataTableToolbar`. `layout` comes from the page, never a window measure.
  */
-export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChange, rowHref, onRowSelect, rowAction, actionLabel, pager, status = 'ready', statusText, loadingRows = 5, layout = 'desktop' }: DataTableProps<Row>) {
+export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChange, rowHref, onRowSelect, rowAction, actionLabel, card, pager, status = 'ready', statusText, loadingRows = 5, layout = 'desktop' }: DataTableProps<Row>) {
   const shown = layout === 'desktop' ? columns : columns.filter((c) => c.tablet !== 'hide')
   const ready = status === 'ready'
   const id = useId()
   // The opener sits beside the first cell's content, never around it, so a link in that content is never inside
   // another link or button. The content names it; its cover takes a press anywhere on the row.
-  const opens = (row: Row, index: number, content: ReactNode) => {
-    if (rowHref === undefined && onRowSelect === undefined) return content
-    const name = `${id}-${String(index)}`
-    return (
-      <>
-        <OpenContent id={name}>{content}</OpenContent>
-        {rowHref === undefined ? (
-          <OpenButton
-            type="button"
-            aria-labelledby={name}
-            onClick={() => {
-              onRowSelect?.(row)
-            }}
-          />
-        ) : (
-          <OpenLink href={rowHref(row)} aria-labelledby={name} />
-        )}
-      </>
+  const opens = rowHref !== undefined || onRowSelect !== undefined
+  const opener = (row: Row, name: string) =>
+    rowHref === undefined ? (
+      <OpenButton
+        type="button"
+        aria-labelledby={name}
+        onClick={() => {
+          onRowSelect?.(row)
+        }}
+      />
+    ) : (
+      <OpenLink href={rowHref(row)} aria-labelledby={name} />
     )
-  }
+  const end = (row: Row) =>
+    rowAction !== undefined ? (
+      <ActionBox>{rowAction(row)}</ActionBox>
+    ) : opens ? (
+      <Chevron aria-hidden>
+        <ChevronRightIcon />
+      </Chevron>
+    ) : null
   const press = (column: DataTableColumn<Row>) => {
     const dir = sort?.column === column.id ? (sort.dir === 'asc' ? 'desc' : 'asc') : (column.sortFirst ?? 'asc')
     onSortChange?.({ column: column.id, dir })
   }
   return (
     <Root layout={layout}>
-      <Frame tabIndex={0}>
+      <Frame tabIndex={layout === 'phone' ? undefined : 0}>
+        {layout === 'phone' ? (
+          <List aria-label={label} aria-busy={status === 'loading' ? true : undefined}>
+            {status === 'loading'
+              ? Array.from({ length: loadingRows }, (_, i) => (
+                  <CardItem key={i}>
+                    <OpenContent>
+                      <CardTitle>
+                        <Skeleton />
+                      </CardTitle>
+                      <CardDetail>
+                        <Skeleton />
+                      </CardDetail>
+                    </OpenContent>
+                  </CardItem>
+                ))
+              : ready
+                ? rows.map((row, r) => (
+                    <PhoneCard key={rowKey(row)} name={`${id}-${String(r)}`} card={card?.(row)} first={shown[0]?.cell(row)} opener={opens ? opener(row, `${id}-${String(r)}`) : null} end={end(row)} />
+                  ))
+                : null}
+          </List>
+        ) : (
         <TableEl aria-label={label} aria-busy={status === 'loading' ? true : undefined}>
           <thead>
             <tr>
@@ -156,7 +201,14 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
                     <Row key={rowKey(row)}>
                       {shown.map((c, i) => (
                         <Cell key={c.id} data-align={c.align}>
-                          {i === 0 ? opens(row, r, c.cell(row)) : c.cell(row)}
+                          {i === 0 && opens ? (
+                            <>
+                              <OpenContent id={`${id}-${String(r)}`}>{c.cell(row)}</OpenContent>
+                              {opener(row, `${id}-${String(r)}`)}
+                            </>
+                          ) : (
+                            c.cell(row)
+                          )}
                         </Cell>
                       ))}
                       {rowAction === undefined ? null : <ActionCell>{rowAction(row)}</ActionCell>}
@@ -165,12 +217,50 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
                 : null}
           </tbody>
         </TableEl>
+        )}
         {/* Always in the page, so a screen reader hears the line when a search empties the table. */}
         <Status role="status">{ready || status === 'loading' ? '' : statusText}</Status>
       </Frame>
       {/* Kept while other pages have rows, so a page emptied by a removal can still go back. */}
       {ready && pager !== undefined && pager.total > 0 ? <Pager {...pager} size={layout} /> : null}
     </Root>
+  )
+}
+
+type PhoneCardProps = { name: string; card: DataTableCard | undefined; first: ReactNode; opener: ReactNode; end: ReactNode }
+
+// The card is the owner of its cut text: the pointer on it or the focus on its opener shows the whole text.
+function PhoneCard({ name, card, first, opener, end }: PhoneCardProps) {
+  const ref = useRef<HTMLLIElement>(null)
+  return (
+    <CardItem ref={ref}>
+      {card === undefined ? (
+        <OpenContent id={name}>{first}</OpenContent>
+      ) : (
+        <OpenContent>
+          <CardTitle id={name}>
+            <TruncatedText lines={3} grow owner={ref}>
+              {card.title}
+            </TruncatedText>
+          </CardTitle>
+          {card.detail === undefined ? null : (
+            <CardDetail>
+              {typeof card.detail === 'string' ? (
+                <TruncatedText lines={3} grow owner={ref}>
+                  {card.detail}
+                </TruncatedText>
+              ) : (
+                card.detail
+              )}
+            </CardDetail>
+          )}
+          {card.meta === undefined ? null : <CardLine>{card.meta}</CardLine>}
+          {card.foot === undefined ? null : <CardLine>{card.foot}</CardLine>}
+        </OpenContent>
+      )}
+      {opener}
+      {end}
+    </CardItem>
   )
 }
 

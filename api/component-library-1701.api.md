@@ -539,6 +539,14 @@ export type DailyBarChartProps = {
 // @public
 export function DataTable<Row>(input: DataTableProps<Row>): JSX.Element;
 
+// @public
+export type DataTableCard = {
+    title: string;
+    detail?: ReactNode;
+    meta?: ReactNode;
+    foot?: ReactNode;
+};
+
 // @public (undocumented)
 export type DataTableColumn<Row> = {
     id: string;
@@ -563,6 +571,7 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
     onRowSelect?: ((row: Row) => void) | undefined;
     rowAction?: ((row: Row) => ReactNode) | undefined;
     actionLabel?: string | undefined;
+    card?: ((row: Row) => DataTableCard) | undefined;
     pager?: Omit<PagerProps, 'size'> | undefined;
     status?: DataTableStatus | undefined;
     statusText?: string | undefined;

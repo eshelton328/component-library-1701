@@ -46,6 +46,19 @@ export type DataTableColumn<Row> = {
   sortFirst?: 'asc' | 'desc' | undefined
   /** `hide` leaves the column out on a tablet or phone, where the frames show fewer columns. */
   tablet?: 'hide' | undefined
+  /** The column's part of the table width in percent, as the frames draw it (QA D06 256:159, T06 258:106). Columns with no share take what is left. */
+  share?: DataTableShare | undefined
+}
+
+/** A part of the table width in percent, for the desktop and the tablet table; a phone draws cards. */
+export type DataTableShare = { desktop?: number | undefined; tablet?: number | undefined }
+
+// A share becomes the head cell's width through a CSS variable, which the recipe reads under `data-share`.
+const shareOf = (share: DataTableShare | undefined, layout: 'desktop' | 'tablet' | 'phone') => (layout === 'desktop' ? share?.desktop : share?.tablet)
+const shareRef = (value: number | undefined) => (cell: HTMLTableCellElement | null) => {
+  if (cell === null) return
+  if (value === undefined) cell.style.removeProperty('--data-table-share')
+  else cell.style.setProperty('--data-table-share', `${String(value)}%`)
 }
 
 /** A row as a phone card (Ideas M08 265:131, QA M06 259:144): the title, then each line that is given. */
@@ -80,6 +93,8 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
   rowAction?: ((row: Row) => ReactNode) | undefined
   /** The name of the action column's head, read by a screen reader only. */
   actionLabel?: string | undefined
+  /** The action column's part of the table width, as a column's `share`. */
+  actionShare?: DataTableShare | undefined
   /** On a phone each row is a card with these parts, and with its row action or a chevron at its end. Without it, the card shows the first column. */
   card?: ((row: Row) => DataTableCard) | undefined
   /** The pager under the table, when the status is `ready` and `total` is more than 0. */
@@ -99,7 +114,7 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
  * reports. Put it in a `Panel variant="section"`, under a
  * `DataTableToolbar`. `layout` comes from the page, never a window measure.
  */
-export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChange, rowHref, onRowSelect, rowAction, actionLabel, card, pager, status = 'ready', statusText, loadingRows = 5, layout = 'desktop' }: DataTableProps<Row>) {
+export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChange, rowHref, onRowSelect, rowAction, actionLabel, actionShare, card, pager, status = 'ready', statusText, loadingRows = 5, layout = 'desktop' }: DataTableProps<Row>) {
   const shown = layout === 'desktop' ? columns : columns.filter((c) => c.tablet !== 'hide')
   const ready = status === 'ready'
   const id = useId()
@@ -161,12 +176,15 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
             <tr>
               {shown.map((c) => {
                 const active = sort?.column === c.id ? sort.dir : undefined
+                const share = shareOf(c.share, layout)
                 return (
                   <HeadCell
                     key={c.id}
+                    ref={shareRef(share)}
                     scope="col"
                     data-align={c.align}
                     data-width={c.width}
+                    data-share={share === undefined ? undefined : ''}
                     aria-sort={active === undefined ? undefined : active === 'asc' ? 'ascending' : 'descending'}
                   >
                     {c.sortable === true ? (
@@ -182,7 +200,11 @@ export function DataTable<Row>({ label, rows, rowKey, columns, sort, onSortChang
                   </HeadCell>
                 )
               })}
-              {rowAction === undefined ? null : <HeadCell scope="col"><Hidden>{actionLabel}</Hidden></HeadCell>}
+              {rowAction === undefined ? null : (
+                <HeadCell scope="col" ref={shareRef(shareOf(actionShare, layout))} data-share={shareOf(actionShare, layout) === undefined ? undefined : ''}>
+                  <Hidden>{actionLabel}</Hidden>
+                </HeadCell>
+              )}
             </tr>
           </thead>
           <tbody>

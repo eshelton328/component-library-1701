@@ -77,6 +77,8 @@ const meta = {
     // The Rows picker ends the row at 28 px; without pageSizes there is none.
     const rows = within(canvas.getByTestId('first')).getByRole('button', { name: 'Rows 10 rows' })
     await expect(rows.getBoundingClientRect().height).toBe(28)
+    // QA D06, T06 and T06b: the picker is 120 wide (shell.pagerRows).
+    await expect(rows.getBoundingClientRect().width).toBe(120)
     await expect(rows.getBoundingClientRect().right).toBe(row.right)
     await expect(canvas.getByTestId('last').querySelector('.pager__rows')).toBeNull()
     // Tablet: 36 px buttons with a touch target of 44 or more, a 44 px number and a 36 px picker.
@@ -87,7 +89,8 @@ const meta = {
       }
       await expect(slot(id, 'current').getBoundingClientRect().width).toBe(44)
     }
-    await expect(within(canvas.getByTestId('tablet')).getByRole('button', { name: 'Rows 10 rows' }).getBoundingClientRect().height).toBe(36)
+    const tabletRows = within(canvas.getByTestId('tablet')).getByRole('button', { name: 'Rows 10 rows' }).getBoundingClientRect()
+    await expect([tabletRows.width, tabletRows.height]).toEqual([120, 36])
     // Phone: no picker, the range at the start and the buttons at the end.
     const phoneRow = canvas.getByTestId('phone').getBoundingClientRect()
     await expect(canvas.getByTestId('phone').querySelector('.pager__rows')).toBeNull()

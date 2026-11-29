@@ -283,6 +283,11 @@
         "$value": { "value": 108, "unit": "px" },
         "$description": "Width of the button at the end of a DataTable row on a tablet or phone (Projects QA T06b 257:171). Not for a pointer layout, which takes rowAction."
       },
+      "pagerRows": {
+        "$type": "dimension",
+        "$value": { "value": 120, "unit": "px" },
+        "$description": "Width of the Pager's Rows picker on a desktop or tablet (Projects QA D06, T06 and T06b, and the Overview pager frames)."
+      },
       "popoverLg": {
         "$type": "dimension",
         "$value": { "value": 360, "unit": "px" },

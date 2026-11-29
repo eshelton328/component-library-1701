@@ -86,6 +86,7 @@ under their purpose group, never under "Parts" (d-065).
 - `Pager` is controlled: it shows `page` (from 1) and reports Previous,
   Next and the Rows picker through `onPageChange` and
   `onPageSizeChange`; the caller sets the page after a size change. The
+  Rows picker is `shell.pagerRows` (120) wide. The
   page picks `size` (`desktop`, `tablet`, `phone`), never a window
   measure; `phone` draws no Rows picker.
 - `DataTableToolbar` is the row over a data table or a page's list, with
@@ -102,7 +103,9 @@ under their purpose group, never under "Parts" (d-065).
   `onRowSelect`), and its cover takes a press anywhere on the row. A
   `rowAction` sits over that cover and is never inside the link; it takes
   `shell.rowAction` (92) or `shell.rowActionTouch` (108). A column with
-  `tablet: 'hide'` is left out on a tablet or phone. On a phone each
+  `tablet: 'hide'` is left out on a tablet or phone. A column's `share`
+  (and `actionShare`) sets its part of the table width per layout, as
+  the QA frames do (`Shares` stories). On a phone each
   row is a card in a list, from `card` (title, detail, meta, foot), with
   the same opener and the row action or a chevron at its end
   (`data-table.stories.tsx`).

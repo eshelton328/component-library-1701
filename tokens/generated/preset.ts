@@ -164,6 +164,10 @@ export default definePreset({
               "value": "420px",
               "description": "Width of a list pane: Inbox, Artifacts and Toolkit."
             },
+            "pagerRows": {
+              "value": "120px",
+              "description": "Width of the Pager's Rows picker on a desktop or tablet (Projects QA D06, T06 and T06b, and the Overview pager frames)."
+            },
             "pageWide": {
               "value": "1448px",
               "description": "Largest width of a Toolkit full page (Container size page), padding included: 1384 of content and 32 sides, the whole detail of the 1512 px Figma frames (map D02 426:53, Activity D11 444:153, workflow D13 446:153). It applies only when the space (the AppShell detail) is at least detailWideFrom wide; the page then sits in the middle. Below that the page fills its space. Not for an open item, which takes itemWide, or for a pane or a dialog."

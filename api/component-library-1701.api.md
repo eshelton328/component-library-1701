@@ -557,6 +557,7 @@ export type DataTableColumn<Row> = {
     sortable?: boolean | undefined;
     sortFirst?: 'asc' | 'desc' | undefined;
     tablet?: 'hide' | undefined;
+    share?: DataTableShare | undefined;
 };
 
 // @public (undocumented)
@@ -571,11 +572,18 @@ export type DataTableProps<Row> = Scalar<DataTableVariantProps> & {
     onRowSelect?: ((row: Row) => void) | undefined;
     rowAction?: ((row: Row) => ReactNode) | undefined;
     actionLabel?: string | undefined;
+    actionShare?: DataTableShare | undefined;
     card?: ((row: Row) => DataTableCard) | undefined;
     pager?: Omit<PagerProps, 'size'> | undefined;
     status?: DataTableStatus | undefined;
     statusText?: string | undefined;
     loadingRows?: number | undefined;
+};
+
+// @public
+export type DataTableShare = {
+    desktop?: number | undefined;
+    tablet?: number | undefined;
 };
 
 // @public (undocumented)

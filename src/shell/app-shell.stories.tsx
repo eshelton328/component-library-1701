@@ -3793,9 +3793,27 @@ export const DockTurnsLight: StoryObj<typeof meta> = { ...dockTurns, globals: { 
 const growRow = css({ pt: '24', pb: '4' })
 // `late`: the ms after the dock's event at which the composer grows or shrinks, as React commits a state update a frame
 // or more late on a slow runner (CI's GrowOnDock: the thread jumped 28 px at a close).
-function GrowingChat({ late = 0 }: { late?: number }) {
+function GrowingChat({ late = 0, stall = 0 }: { late?: number; stall?: number }) {
   const [grown, setGrown] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  // A main thread held right after the first clock read that follows the growth's commit (the shell's observer, which
+  // restarts the move), as a busy runner can hold it between two reads of one restart (NCC-190).
+  const shrank = useRef(false)
+  useLayoutEffect(() => {
+    if (grown) shrank.current = true
+    if (stall === 0 || grown || !shrank.current) return
+    const real = performance.now.bind(performance)
+    performance.now = () => {
+      const stack = new Error().stack ?? ''
+      if (!/app-shell\.tsx/.test(stack)) return real()
+      performance.now = real
+      const at = real()
+      while (real() - at < stall) {
+        // held
+      }
+      return at
+    }
+  }, [grown, stall])
   useEffect(() => {
     const root = ref.current?.closest('.app-shell__root')
     if (root === null || root === undefined) return undefined
@@ -3843,9 +3861,9 @@ function GrowingChat({ late = 0 }: { late?: number }) {
 // at the tap, a 28 px step before the keyboard moved). The growth comes in the move: in every frame the composer's
 // bottom is on the keyboard's curve, its height changes once, at or after the move's start, and the thread's last line
 // moves with the composer's bottom within 8 px a 60 Hz frame, so neither the composer nor the thread jumps by the row.
-const growOnDock = (late: number): StoryObj<typeof meta> => ({
+const growOnDock = (late: number, stall = 0): StoryObj<typeof meta> => ({
   ...withMotion,
-  render: () => <GrowingChat late={late} />,
+  render: () => <GrowingChat late={late} stall={stall} />,
   play: viewportPlay(async ({ canvasElement }, fakeViewport) => {
     const { root, field, composer } = threadParts(canvasElement)
     const body = slotOf(canvasElement, 'scroll-frame__body')
@@ -3926,6 +3944,12 @@ export const GrowOnDockLight: StoryObj<typeof meta> = { ...growOnDock(0), global
  */
 export const GrowLateDark: StoryObj<typeof meta> = { ...growOnDock(50), globals: { mode: 'dark', viewport: { value: 'm390' } } }
 export const GrowLateLight: StoryObj<typeof meta> = { ...growOnDock(50), globals: { mode: 'light', viewport: { value: 'm390' } } }
+/**
+ * The same with the main thread held 8 ms right after the shell's first clock read that follows the shrink's commit, as a
+ * busy runner holds it between two reads of the restart (NCC-190): the restart reads the drawn dock and its parts at one time.
+ */
+export const GrowLateStallDark: StoryObj<typeof meta> = { ...growOnDock(50, 8), globals: { mode: 'dark', viewport: { value: 'm390' } } }
+export const GrowLateStallLight: StoryObj<typeof meta> = { ...growOnDock(50, 8), globals: { mode: 'light', viewport: { value: 'm390' } } }
 
 // The page's pin of its thread at the end, as the-bridge's usePinnedEnd: a ResizeObserver on the thread and the composer
 // that scrolls the thread to its end. The page makes it after the shell's own observer (the pin's effect runs after the

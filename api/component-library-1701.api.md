@@ -180,6 +180,7 @@ export type BarGroup = {
 export type BarRow = {
     label: string;
     value: number;
+    onSelect?: (() => void) | undefined;
 };
 
 // @public (undocumented)

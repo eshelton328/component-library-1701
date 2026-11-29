@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { createSlotRecipeContext } from '../../styled-system/jsx'
 import { dailyBarChart, groupedBarChart, horizontalBarChart } from '../../styled-system/recipes'
 import { TruncatedText } from '../controls/tooltip'
@@ -182,6 +182,7 @@ const horizontal = createSlotRecipeContext(horizontalBarChart)
 const HorizontalRoot = horizontal.withProvider('ul', 'root')
 const Row = horizontal.withContext('li', 'row')
 const RowLabel = horizontal.withContext('span', 'label')
+const RowButton = horizontal.withContext('button', 'button')
 const Track = horizontal.withContext('span', 'track')
 const HorizontalSvg = horizontal.withContext('svg', 'svg')
 const HorizontalBar = horizontal.withContext('rect', 'bar')
@@ -193,6 +194,11 @@ export type BarRow = {
   label: string
   /** The value; the bar length is its share of `max`. */
   value: number
+  /**
+   * A press on the row, such as opening the job's run. With it the label is a button that covers the row, named by the
+   * label, with the list row's pressed fill; without it the row is text only.
+   */
+  onSelect?: (() => void) | undefined
 }
 
 export type HorizontalBarChartProps = {
@@ -208,10 +214,41 @@ export type HorizontalBarChartProps = {
   formatValue?: ((value: number) => string) | undefined
 }
 
+// One row of HorizontalBarChart. With onSelect the label is a button; the
+// pressed fill runs from a primary press on the row to its end, and touch
+// fires pointercancel when the press becomes a scroll, as in ListRow.
+function HorizontalRow({ label, onSelect, children }: { label: string; onSelect: (() => void) | undefined; children: ReactNode }) {
+  const [pressed, setPressed] = useState(false)
+  const pressable = onSelect !== undefined
+  const press = (event: PointerEvent<HTMLElement>) => {
+    if (event.button === 0) setPressed(true)
+  }
+  const release = () => {
+    setPressed(false)
+  }
+  // At the larger text sizes (d-131) a row's label wraps and the row grows.
+  const text = <TruncatedText grow>{label}</TruncatedText>
+  return (
+    <Row data-pressable={pressable ? '' : undefined} data-pressed={pressable && pressed ? '' : undefined} onPointerDown={pressable ? press : undefined} onPointerUp={pressable ? release : undefined} onPointerCancel={pressable ? release : undefined} onPointerLeave={pressable ? release : undefined}>
+      <RowLabel>
+        {pressable ? (
+          <RowButton type="button" onClick={onSelect}>
+            {text}
+          </RowButton>
+        ) : (
+          text
+        )}
+      </RowLabel>
+      {children}
+    </Row>
+  )
+}
+
 /**
  * Horizontal bars: a label, a bar and its value on each row, such as the
  * calls of a skill on each day. A list, so a screen reader reads each label
- * with its value; the bars are hidden from it.
+ * with its value; the bars are hidden from it. A row with `onSelect` is a
+ * control: its label is a button that covers the row.
  */
 export function HorizontalBarChart({ label, rows, max, tone = 'accent', formatValue = String }: HorizontalBarChartProps) {
   const top = scaleMax(
@@ -224,11 +261,7 @@ export function HorizontalBarChart({ label, rows, max, tone = 'accent', formatVa
         const share = Math.min(finite(row.value), top) / top
         const percent = `${String(Math.round(share * 10000) / 100)}%`
         return (
-          <Row key={`${String(r)}:${row.label}`}>
-            <RowLabel>
-              {/* At the larger text sizes (d-131) a row's label wraps and the row grows. */}
-              <TruncatedText grow>{row.label}</TruncatedText>
-            </RowLabel>
+          <HorizontalRow key={`${String(r)}:${row.label}`} label={row.label} onSelect={row.onSelect}>
             <Track>
               <HorizontalSvg width={percent} data-filled={share > 0 ? '' : undefined} aria-hidden="true" focusable="false">
                 {share > 0 ? <HorizontalBar data-tone={tone} x="0" y="0" width="100%" height="100%" /> : null}
@@ -236,7 +269,7 @@ export function HorizontalBarChart({ label, rows, max, tone = 'accent', formatVa
               <Value>{formatValue(row.value)}</Value>
             </Track>
             <Room aria-hidden="true">{formatValue(row.value)}</Room>
-          </Row>
+          </HorizontalRow>
         )
       })}
     </HorizontalRoot>

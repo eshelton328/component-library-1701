@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, waitFor, within } from 'storybook/test'
+import { expect, fn, waitFor, within } from 'storybook/test'
 import { css } from '../../styled-system/css'
 import { Stack } from '../controls/layout'
 import { GroupedBarChart, HorizontalBarChart } from './bar-chart'
@@ -444,3 +444,84 @@ const growBarsPlay: StoryObj<typeof meta>['play'] = async ({ canvasElement }) =>
 /** Long row labels at Small, Default and Large: the larger sizes wrap them. */
 export const GrowTextSizesDark: StoryObj<typeof meta> = { render: () => <GrowBars />, play: growBarsPlay, globals: { mode: 'dark', textSize: 'small' } }
 export const GrowTextSizesLight: StoryObj<typeof meta> = { render: () => <GrowBars />, play: growBarsPlay, globals: { mode: 'light', textSize: 'small' } }
+
+// Rows that open something, such as a CI job's run (NCC-212): the first two
+// rows take onSelect, the third has none and stays text.
+const selectedSwatch = css({ bg: 'surface.selected' })
+const pressRows = { lint: fn(), test: fn() }
+const RowPressBars = () => (
+  <main className={page}>
+    <div className={panel}>
+      <HorizontalBarChart
+        label="CI jobs"
+        rows={[
+          { label: 'lint', value: 4, onSelect: pressRows.lint },
+          { label: 'test', value: 9, onSelect: pressRows.test },
+          { label: 'build', value: 2 },
+        ]}
+        formatValue={(v) => `${String(v)}m`}
+      />
+    </div>
+    <div className={selectedSwatch} data-testid="selected" />
+  </main>
+)
+
+/** A row with `onSelect` is a button named by its label, with the pressed fill while it is pressed. */
+const rowPressMeta: StoryObj<typeof meta> = {
+  render: () => <RowPressBars />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    pressRows.lint.mockClear()
+    pressRows.test.mockClear()
+    const buttons = canvas.getAllByRole('button')
+    await expect(buttons.map((b) => b.textContent)).toEqual(['lint', 'test'])
+    const lint = canvas.getByRole('button', { name: 'lint' })
+    const row = lint.closest('li')
+    if (row === null) throw new Error('no row')
+    // The button's cover takes a press anywhere on the row, the bar and the value included.
+    const value = row.querySelector('.horizontal-bar-chart__value')
+    if (value === null) throw new Error('no value')
+    await expect(value.textContent).toBe('4m')
+    const box = value.getBoundingClientRect()
+    await expect(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)).toBe(lint)
+    row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    const selected = getComputedStyle(canvas.getByTestId('selected')).backgroundColor
+    await waitFor(() => expect(getComputedStyle(row).backgroundColor).toBe(selected))
+    row.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }))
+    await waitFor(() => expect(row.dataset.pressed).toBeUndefined())
+    lint.click()
+    await expect(pressRows.lint).toHaveBeenCalledTimes(1)
+    await expect(pressRows.test).not.toHaveBeenCalled()
+    // The row with no onSelect is text: no button, no pressed fill.
+    const build = canvas.getByText('build').closest('li')
+    if (build === null) throw new Error('no build row')
+    build.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    await expect(build.dataset.pressed).toBeUndefined()
+  },
+}
+export const RowPressDark: StoryObj<typeof meta> = { ...rowPressMeta, globals: { mode: 'dark' } }
+export const RowPressLight: StoryObj<typeof meta> = { ...rowPressMeta, globals: { mode: 'light' } }
+
+/** The keyboard reaches each pressable row, which shows the focus ring, and Enter presses it. */
+const rowKeysMeta: StoryObj<typeof meta> = {
+  render: () => <RowPressBars />,
+  play: async ({ canvasElement }) => {
+    // Only the test runner's real keyboard (vitest/browser) sets :focus-visible.
+    const { userEvent } = await import('vitest/browser')
+    pressRows.test.mockClear()
+    const canvas = within(canvasElement)
+    await userEvent.keyboard('{Tab}')
+    await expect(canvas.getByRole('button', { name: 'lint' })).toHaveFocus()
+    await userEvent.keyboard('{Tab}')
+    const test = canvas.getByRole('button', { name: 'test' })
+    await expect(test).toHaveFocus()
+    const row = test.closest('li')
+    if (row === null) throw new Error('no row')
+    await expect(getComputedStyle(row).outlineStyle).toBe('solid')
+    await userEvent.keyboard('{Enter}')
+    await expect(pressRows.test).toHaveBeenCalledTimes(1)
+  },
+}
+// Only the story test runner has a real keyboard, so the Storybook UI leaves these out; the test runner runs them.
+export const RowKeysDark: StoryObj<typeof meta> = { ...rowKeysMeta, tags: ['!dev'], globals: { mode: 'dark' } }
+export const RowKeysLight: StoryObj<typeof meta> = { ...rowKeysMeta, tags: ['!dev'], globals: { mode: 'light' } }

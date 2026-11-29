@@ -109,3 +109,7 @@ under their purpose group, never under "Parts" (d-065).
   row is a card in a list, from `card` (title, detail, meta, foot), with
   the same opener and the row action or a chevron at its end
   (`data-table.stories.tsx`).
+- `HorizontalBarChart` rows are text, unless a row has `onSelect`: then
+  its label is a button whose cover takes a press anywhere on the row,
+  with `ListRow`'s pressed fill (`surface.selected`) and the focus ring on
+  the row (`RowPress` and `RowKeys` stories).

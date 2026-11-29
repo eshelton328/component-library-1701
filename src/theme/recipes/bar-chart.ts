@@ -64,7 +64,7 @@ export const horizontalBarChart = defineSlotRecipe({
   className: 'horizontal-bar-chart',
   jsx: ['HorizontalBarChart'],
   staticCss: ['*'],
-  slots: ['root', 'row', 'label', 'track', 'svg', 'bar', 'value', 'room'],
+  slots: ['root', 'row', 'label', 'button', 'track', 'svg', 'bar', 'value', 'room'],
   base: {
     root: {
       display: 'grid',
@@ -78,9 +78,35 @@ export const horizontalBarChart = defineSlotRecipe({
       m: '0',
       p: '0',
     },
-    row: { display: 'grid', gridColumn: '1 / -1', gridTemplateColumns: 'subgrid', alignItems: 'center' },
+    row: {
+      display: 'grid',
+      gridColumn: '1 / -1',
+      gridTemplateColumns: 'subgrid',
+      alignItems: 'center',
+      // A row with onSelect: its label's button covers the row, and the row
+      // takes the list row's pressed fill and the focus ring of that button.
+      '&[data-pressable]': { position: 'relative', borderRadius: 'xs' },
+      '&[data-pressed]': { bg: 'surface.selected' },
+      '&:has(.horizontal-bar-chart__button:focus-visible)': { outlineWidth: 'strong', outlineStyle: 'solid', outlineColor: 'border.focus' },
+    },
     // TruncatedText inside cuts a long row label and shows it whole in a tooltip.
     label: { minW: '0', textStyle: 'small', color: 'fg.default' },
+    // The label of a row with onSelect, as a button whose ::after covers the row.
+    button: {
+      display: 'flex',
+      minW: '0',
+      maxW: 'full',
+      textStyle: 'small',
+      color: 'fg.default',
+      textAlign: 'start',
+      bg: 'transparent',
+      border: 'none',
+      p: '0',
+      outline: 'none',
+      cursor: 'pointer',
+      WebkitTapHighlightColor: 'transparent',
+      _after: { content: '""', position: 'absolute', inset: '0', borderRadius: 'inherit' },
+    },
     track: { display: 'flex', alignItems: 'center', gap: '8', minW: '0' },
     // A bar with a value above 0 is at least 4 px long.
     svg: { display: 'block', flexShrink: '0', h: '10', overflow: 'visible', '&[data-filled]': { minW: '4' } },

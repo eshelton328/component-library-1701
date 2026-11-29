@@ -759,7 +759,7 @@ export type HorizontalBarChartVariantProps = {
 
 export type HorizontalBarChartVariantMap = RecipeVariantMap<HorizontalBarChartVariant>
 
-export type HorizontalBarChartSlot = "root" | "row" | "label" | "track" | "svg" | "bar" | "value" | "room"
+export type HorizontalBarChartSlot = "root" | "row" | "label" | "button" | "track" | "svg" | "bar" | "value" | "room"
 
 export type HorizontalBarChartRecipe = ConfigSlotRecipeRuntimeFn<HorizontalBarChartSlot, HorizontalBarChartVariantProps, HorizontalBarChartVariantMap>
 
